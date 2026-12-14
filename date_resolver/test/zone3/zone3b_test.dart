@@ -13,9 +13,15 @@ class FakeBridge extends BridgeClient {
   final StreamController<ExportProgress> _progress =
       StreamController<ExportProgress>.broadcast();
   int exportCalls = 0;
+  int openGalleryCalls = 0;
 
   @override
   Stream<ExportProgress> get onExportProgress => _progress.stream;
+
+  @override
+  Future<void> openGallery() async {
+    openGalleryCalls++;
+  }
 
   @override
   Future<ExportResult> exportItems({
@@ -214,13 +220,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(fake.exportCalls, 1);
     expect(find.text('Export Audit'), findsOneWidget);
-    expect(find.text('Export complete: 2/2'), findsOneWidget);
-    expect(find.text('Succeeded: 1'), findsOneWidget);
-    expect(find.text('Warnings: 0'), findsOneWidget);
-    expect(find.text('Failed: 1'), findsOneWidget);
+    // Owner redesign 2026-12-15: summary card + compact result cards.
+    expect(find.text('2 Files Exported'), findsOneWidget);
+    expect(find.text('Pictures/DateResolver/'), findsOneWidget);
+    expect(find.text('1 Succeeded'), findsOneWidget);
+    expect(find.text('0 Warnings'), findsOneWidget);
+    expect(find.text('1 Failed'), findsOneWidget);
+    // Plain #n like Dry Run/Home (owner 2026-12-15: no #001 padding).
+    expect(find.text('#1'), findsOneWidget);
+    expect(find.text('#2'), findsOneWidget);
+    expect(find.text('#001'), findsNothing);
+    expect(find.text('a.jpg'), findsOneWidget);
+    expect(find.text('bad.jpg'), findsOneWidget);
+    // 3-line cards: From filename alone on line 2 (no date squeezed on)...
+    expect(find.text('From: a.png'), findsOneWidget);
+    expect(find.text('From: bad.png'), findsOneWidget);
+    expect(find.textContaining('From: bad.png •'), findsNothing);
+    // ...full resolved timestamp on its own line 3, one per card.
+    expect(
+      find.textContaining(RegExp(r'· \d{2}:\d{2}:\d{2} [AP]M')),
+      findsNWidgets(2),
+    );
+    // Shift pill only when assigned != original (bad item is +1s).
+    expect(find.text('+1s'), findsOneWidget);
+    // Failed reason stays visible; no Success text / Copy Log button.
     expect(find.textContaining('ERR_DECODE_FAILED'), findsOneWidget);
-    // Owner asked for no Copy Log button on Audit.
+    expect(find.textContaining('Success'), findsNothing);
     expect(find.text('Copy Log'), findsNothing);
+
+    // Open Gallery fires the bridge once and stays on Audit (no pop).
+    expect(find.text('Open Gallery'), findsOneWidget);
+    await tester.tap(find.text('Open Gallery'));
+    await tester.pumpAndSettle();
+    expect(fake.openGalleryCalls, 1);
+    expect(find.text('Export Audit'), findsOneWidget);
+    expect(find.text('open'), findsNothing);
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();

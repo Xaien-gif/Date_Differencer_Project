@@ -12,6 +12,7 @@ import java.util.concurrent.Executors
 class BridgeChannelHandler(
     private val appContext: Context,
     private val onExitToHome: () -> Unit = {},
+    private val onOpenGallery: () -> Unit = {},
 ) : MethodChannel.MethodCallHandler {
 
     companion object {
@@ -64,6 +65,10 @@ class BridgeChannelHandler(
             "exportItems" -> executeExport(call, result)
             "exitToHome" -> {
                 onExitToHome()
+                result.success(null)
+            }
+            "openGallery" -> {
+                onOpenGallery()
                 result.success(null)
             }
             else -> result.notImplemented()

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../zone1/media_item_model.dart';
+import 'audit_action_bar.dart';
 import 'audit_file_list.dart';
 import 'audit_summary.dart';
 import 'bridge_client.dart';
@@ -11,19 +13,24 @@ import 'bridge_models.dart';
 /// Audit: runs the approved export once and shows its verified result.
 ///
 /// Reached only via Dry Run Approve. Subscribes to `onExportProgress`
-/// BEFORE calling `bridge.exportItems()`, then shows per-file logs
-/// and counts. PopScope blocks system back mid-batch;
-/// Done pops with `true` when finished.
+/// BEFORE calling `bridge.exportItems()`, then shows the summary card
+/// and compact per-file result cards. PopScope blocks system back
+/// mid-batch. Open Gallery launches the default gallery app; Done
+/// stays in-app and pops `true` (Dry Run then pops to Home root).
 class AuditScreen extends StatefulWidget {
   final BridgeClient bridge;
   final String targetFolderName;
   final List<ExportItemRequest> items;
+
+  /// Dry Run plan, parallel to [items], for original-date/shift display.
+  final List<DryRunItem> plan;
 
   const AuditScreen({
     super.key,
     required this.bridge,
     required this.targetFolderName,
     required this.items,
+    this.plan = const [],
   });
 
   @override
@@ -95,11 +102,16 @@ class _AuditScreenState extends State<AuditScreen> {
     }
   }
 
+  void _openGallery() {
+    // Fire-and-forget: native side launches the default gallery/photos
+    // app generally (no subfolder deep-link); errors are swallowed there.
+    unawaited(widget.bridge.openGallery());
+  }
+
   void _finish() {
-    // Fire-and-forget: send the task behind Android Home now, then pop
-    // true so Home clears its plan. The native call does not depend on
-    // this widget staying alive, and errors are swallowed in the bridge.
-    unawaited(widget.bridge.exitToHome());
+    // Done stays inside Date Resolver (owner redesign 2026-12-15):
+    // pop true to Dry Run, which pops true to Home root and clears
+    // the finished batch. No exit-to-phone-Home, no Gallery launch.
     Navigator.of(context).pop(true);
   }
 
@@ -114,14 +126,14 @@ class _AuditScreenState extends State<AuditScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Folder: Pictures/${widget.targetFolderName}/'),
-              const SizedBox(height: 8),
               AuditSummary(
                 progress: _progress,
                 fallbackTotal: widget.items.length,
                 running: _running,
                 result: _result,
+                targetFolderName: widget.targetFolderName,
               ),
+              const SizedBox(height: 12),
               if (_errorCode != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -134,12 +146,14 @@ class _AuditScreenState extends State<AuditScreen> {
                 child: AuditFileList(
                   logs: _result?.fileLogs ?? const [],
                   requests: widget.items,
+                  plan: widget.plan,
                 ),
               ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: _running ? null : _finish,
-                child: const Text('Done'),
+              const SizedBox(height: 12),
+              AuditActionBar(
+                running: _running,
+                onOpenGallery: _openGallery,
+                onDone: _finish,
               ),
             ],
           ),

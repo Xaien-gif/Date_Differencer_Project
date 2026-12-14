@@ -107,6 +107,19 @@ class BridgeClient {
     }
   }
 
+  /// Launches the phone's default gallery/photos app generally
+  /// (no subfolder deep-link). Fire-and-forget best-effort, like
+  /// [exitToHome]: tests / non-Android / no gallery app are fine.
+  Future<void> openGallery() async {
+    try {
+      await _channel.invokeMethod<void>('openGallery');
+    } on MissingPluginException {
+      // No native side (tests / desktop): nothing to do.
+    } on PlatformException {
+      // Opening the gallery is best-effort; never surface an error.
+    }
+  }
+
   void dispose() {
     _readyController.close();
     _progressController.close();

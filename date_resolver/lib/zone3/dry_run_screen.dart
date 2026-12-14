@@ -47,6 +47,7 @@ class DryRunScreen extends StatelessWidget {
           bridge: bridge,
           targetFolderName: targetFolderName,
           items: _exportRequests(),
+          plan: plan,
         ),
       ),
     );
