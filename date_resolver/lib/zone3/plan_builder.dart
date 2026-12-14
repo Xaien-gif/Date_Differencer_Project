@@ -1,0 +1,24 @@
+import '../zone1/collision_resolver.dart';
+import '../zone1/media_item_model.dart';
+import '../zone1/timeline_calculator.dart';
+import '../zone1/timeline_sorter.dart';
+import 'bridge_models.dart';
+
+/// Builds the Zone 1 dry-run plan from bridge items. No math here:
+/// sorting/calculation/naming all stay in Zone 1.
+List<DryRunItem> buildPlan(List<ResolvedMediaItem> items, TimelineSettings s) {
+  final inputs = items
+      .map((item) => MediaItemInput(
+            incomingOrder: item.incomingOrder,
+            uriString: item.uriString,
+            originalName: item.originalName,
+            dateModifiedSec: item.dateModifiedSec,
+            mediaStoreId: item.mediaStoreId,
+            realFormatHint: item.realFormatHint,
+            isAnimated: item.isAnimated,
+          ))
+      .toList();
+  return CollisionResolver.resolve(
+    TimelineCalculator.calculate(TimelineSorter.sort(inputs), settings: s),
+  );
+}

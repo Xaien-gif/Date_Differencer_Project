@@ -2,7 +2,7 @@
 
 ## Current Status
 - **Project:** Date Resolver (V1)
-- **Active Milestone:** Chat 5 — Zone 3B (Preview & Audit UI)
+- **Active Milestone:** Chat 6 — V1 Device Lock
 - **Frozen Files:** (line counts = total lines incl. blanks, verified 2026-12-14)
   - `date_resolver/lib/zone1/media_item_model.dart` (112 lines) — **FROZEN**
   - `date_resolver/lib/zone1/timeline_sorter.dart` (28 lines) — **FROZEN**
@@ -16,14 +16,21 @@
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ExifWriter.kt` (92 lines) — **FROZEN**
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageDecodeHelper.kt` (111 lines) — **FROZEN**
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/BridgeChannelHandler.kt` (135 lines) — **FROZEN**
-- **App Code Status:** Zone 1 + Zone 2 (intake + export) complete, tested, frozen. Zone 3A (`bridge_client`, `home_screen`) complete and tested on real device. Zone 3B (`dry_run_screen` + `audit_screen`) is next.
+  - `date_resolver/lib/zone3/bridge_client.dart` (102 lines) — **FROZEN** (Chat 5, see session note)
+  - `date_resolver/lib/zone3/bridge_models.dart` (112 lines) — **FROZEN** (Chat 5, see session note)
+  - `date_resolver/lib/zone3/preset_selector.dart` (45 lines) — **FROZEN** (Chat 5, see session note)
+  - `date_resolver/lib/main.dart` (17 lines) — **FROZEN** (Chat 5, see session note)
+  - `date_resolver/lib/zone3/home_screen.dart` (169 lines) — **FROZEN** (keyboard fix retested on device 2026-12-14, see latest session note)
+  - `date_resolver/lib/zone3/plan_list.dart` (83 lines) — **FROZEN** (actual-WEBP label retested on device 2026-12-14, see latest session note)
+  - `date_resolver/lib/zone3/home_plan_section.dart` (47 lines) — **FROZEN** (extracted during keyboard fix; retested 2026-12-14)
+  - `date_resolver/lib/zone3/dry_run_screen.dart` (96 lines) — **FROZEN** (Chat 5 device proof passed 2026-12-14, see latest session note)
+  - `date_resolver/lib/zone3/audit_screen.dart` (144 lines) — **FROZEN** (Chat 5 device proof passed; Copy Log button removed at owner request 2026-12-14, see latest session note)
+  - `date_resolver/lib/zone3/audit_summary.dart` (44 lines), `audit_file_list.dart` (46 lines), `folder_input.dart` (41 lines), `plan_builder.dart` (24 lines), `timeline_preset_controls.dart` (52 lines) — **FROZEN** (Chat 5 device proof passed 2026-12-14, see latest session note). `audit_log_formatter.dart` deleted 2026-12-14 with the Copy Log removal.
+- **App Code Status:** Zone 1 + Zone 2 complete, tested, frozen. Zone 3A complete and tested on real device (Chat 4). Zone 3B **device-proven in Chat 5** (owner screenshots: 11 items, 0 files before Approve, 11/11 exported, Succeeded 11 / Failed 0) — ROADMAP Chat 5 ticked, Zone 3 frozen. Post-proof display fixes (keyboard scroll + actual-WEBP label) **retested on device 2026-12-14 and passed**; Copy Log button then removed at owner request (locally verified 23/23, APK built).
 
-## Today's Exact Task (Chat 5)
-Build **Zone 3B (Preview & Audit UI)** — the dry-run preview + approve gate + audit log:
-1. `dry_run_screen` — show the computed plan (target names, assigned times, warning badges), an **Approve** button (writes files) and a back/edit button. **Zero files written before Approve.**
-2. `audit_screen` — per-file result (success/fail, reason), summary counts (succeeded/failed), progress display via `onExportProgress` stream, and a Copy Log button.
-3. Wire `home_screen` → `dry_run_screen` → `audit_screen` navigation. Call `bridge.exportItems()` only on Approve.
-- **Done when:** Dry Run writes 0 files before Approve; Approve writes & verifies the batch; Audit shows exact counts. **Freeze Zone 3.**
+## Today's Exact Task (Chat 6)
+1. **Chat 6 — V1 Device Lock:** full real-device batch test (burst WEBP + disguised JPG + corrupt file → copy `Pictures/<Folder>/` to Windows and confirm viewing order).
+- **Done when:** All tests pass. Save backup **`v1-working`** and **Freeze V1.**
 
 ## Active Contract for Today
 - **MethodChannel:** `com.example.date_resolver/bridge`
@@ -33,6 +40,55 @@ Build **Zone 3B (Preview & Audit UI)** — the dry-run preview + approve gate + 
 
 ## Next Milestone After This Passes
 Update this file for **Chat 6 (V1 Device Lock)** — full real-device batch test, then freeze V1.
+
+---
+## Session Update (Chat 5 keyboard retest + Copy Log removal)
+- **Date:** 2026-12-14
+- **Owner keyboard retest passed (screenshots):** typed folder name with keyboard open — field and typed words stay visible above the keyboard, bottom overflow gone. `(actual: WEBP)` labels show correctly after `From:`. Re-ran the batch (Pause 40s / Gap 7m / Step 7s) into `Pictures/MyTestsFoldet/` → Audit `Export complete: 11/11`, **Succeeded: 11, Warnings: 0, Failed: 0**. Frozen notes cleared: `home_screen.dart` (169), `plan_list.dart` (83), `home_plan_section.dart` (47) are now **FROZEN**.
+- **Copy Log removed at owner request:** `audit_screen.dart` 152 → 144 lines (single full-width `Done` button, no clipboard/log code); `audit_log_formatter.dart` deleted (dead code once the button is gone); tests updated — formatter/clipboard tests removed, widget test now asserts `Copy Log` is absent.
+- **Local verification after removal:** `flutter analyze` → `No issues found!`; `flutter test` → `23/23 passed`; `flutter build apk --debug` → `app-debug.apk` built. No device retest of the removed button yet (Zone 3 UI-only change) — confirm on the Chat 6 device run.
+- **Next Single Task:** Chat 6 — V1 Device Lock (see Today's Exact Task above).
+
+---
+## Session Update (Chat 5 device proof + display fixes)
+- **Date:** 2026-12-14
+- **Owner device proof (screenshots):** Shared 11 images → Dry Run Preview (`Pictures/DateResolver/`, "No files have been written yet") → **no new file before Approve** → Approve Export → Audit progress `7/11` → `Export complete: 11/11`, **Succeeded: 11, Warnings: 0, Failed: 0**, per-file green checks. **Chat 5 Done When passes: ROADMAP Chat 5 ticked, Zone 3 frozen** (except the two display fixes below, made after proof at owner's report).
+- **Owner-reported issues after proof:**
+  1. Keyboard completely blocks the folder field — cannot see typed words. Screenshot shows `BOTTOM OVERFLOWED BY 186 PIXELS` with keyboard open.
+  2. Dry Run extension looks mismatched: `From: <name>.png` + `WEBP → JPG` badge + target `.jpg`.
+- **Likely root causes (stated to owner before edits):** (1) Home used a fixed non-scrollable Column + Expanded list, so keyboard inset overflowed and buried the folder field below the fold. (2) Files are `.png`-named but real sniffed bytes are WEBP; conversion to JPG is correct per DECISIONS, only the display was unclear.
+- **Fixes (Zone 3 only, Zone 1/2 untouched):**
+  - `home_screen.dart` (169 lines) — whole page now one `SingleChildScrollView`; plan list shrink-wrapped inside it, so the folder field scrolls into view with the keyboard open.
+  - Created `home_plan_section.dart` (47 lines) — Review button + animated plan preview extracted from Home to stay under the 170-line cap after formatting.
+  - `plan_list.dart` (83 lines) — optional `shrinkWrap` mode (used by Home) + `fromLabel()`: when the `webpToJpg` badge is present and the file name extension is not `.webp`, the From line shows `(actual: WEBP)`, e.g. `From: a.png (actual: WEBP)`.
+  - Tests: added `test/zone3/home_keyboard_test.dart` (short screen: no overflow, folder field scrolls into view, typing works); `zone3b_test.dart` now asserts the `(actual: WEBP)` label and plain names.
+- **Tests Run & Real Results (local):** `flutter analyze` → `No issues found!`; `flutter test` → `24/24 passed`; `flutter build apk --debug` → `app-debug.apk` built.
+- **Pending:** Owner quick retest only — type a folder name with keyboard open and confirm the field/words stay visible (scroll if needed). Then remove "PENDING KEYBOARD RETEST" notes. **Next Single Task:** Chat 6 (V1 Device Lock).
+
+---
+## Session Update (Chat 5)
+- **Date:** 2026-12-14
+- **Task Completed:** Built Zone 3B (`dry_run_screen` + `audit_screen`), wired `home_screen` → `dry_run_screen` → `audit_screen`, with `bridge.exportItems()` called only after Approve (inside Audit). Owner instructed: proceed and freeze what is working. No Zone 1/Zone 2 files touched.
+- **Files Changed / Created:**
+  - Created `date_resolver/lib/zone3/dry_run_screen.dart` (96 lines) — plan preview (original→target, original vs assigned time, warning badge chips), folder line, Back/Edit + Approve. Zero writes; Approve pushes Audit.
+  - Created `date_resolver/lib/zone3/audit_screen.dart` (152 lines) — subscribes to `onExportProgress` before calling `exportItems()` exactly once, shows progress, counts, per-file logs, Copy Log, Done; PopScope blocks system back while running; `PlatformException` becomes an all-failed audit result with the bridge error code shown.
+  - Created `date_resolver/lib/zone3/audit_summary.dart` (44), `audit_file_list.dart` (46), `audit_log_formatter.dart` (26) — progress/counts display, per-file list, plain-text Copy Log (names/reasons only, never URIs/paths).
+  - Created `date_resolver/lib/zone3/folder_input.dart` (41), `plan_builder.dart` (24), `timeline_preset_controls.dart` (52) — extracted from `home_screen` to keep it under the line cap after adding navigation.
+  - Updated `date_resolver/lib/zone3/home_screen.dart` (160 lines) — added "Review Dry Run" button (disabled when plan empty), passes plan/settings/folder/bridge to Dry Run; a `true` return from Dry Run clears items+plan so a batch cannot be approved twice.
+  - Updated `date_resolver/lib/zone3/plan_list.dart` (57 lines) — now shows From/Original/Assigned lines + warning badge chips (shared with Home preview).
+  - Created `date_resolver/test/zone3/zone3b_test.dart` — fake-bridge widget flow test: Dry Run shows plan/badges with **0 export calls** (also after Back/Edit), Approve calls export exactly once, Audit shows exact counts/progress, Copy Log text verified, Done returns `true`.
+- **Tests Run & Real Results (local, this session):**
+  - `flutter analyze`: `No issues found!`
+  - `flutter test`: `23/23` passed (21 previous + 2 new Zone 3B). First run was 22/23: the Copy Log SnackBar overlay stole the test tap on Done; fixed test sequencing (wait for SnackBar dismiss), no app change.
+  - `flutter build apk --debug`: success (`app-debug.apk` built).
+  - **Real device:** NOT yet run for Chat 5. Owner to run `flutter run -d 11659373CG007396`.
+- **Frozen Files (now):** Zone 1 + Zone 2 unchanged. Zone 3 files recorded as FROZEN / FROZEN PENDING DEVICE PROOF above per owner instruction. Unchanged-through-Chat-4 files (`bridge_client`, `bridge_models`, `preset_selector`, `main.dart`) are proven; files changed/created in Chat 5 (`home_screen`, `plan_list`, `dry_run_screen`, `audit_screen` + extracts) pending device proof. If the device test fails, unfreeze only the failing file(s) with owner approval (state root cause first, per rules).
+- **Problems / Limits Found:**
+  - Audit system-back after completion returns `null` to Dry Run (Done button is the clean exit returning `true`); re-approving from Dry Run after a system-back exit would re-export. V1-acceptable, noted for Chat 6 if it matters.
+  - Kotlin `warningCount` is always 0; Audit displays it anyway to match the ARCHITECTURE contract.
+  - Copy Log SnackBar temporarily overlays the bottom buttons (standard SnackBar behaviour).
+- **Device Test for Owner (Chat 5 Done When):** Share a few images → Review Dry Run → confirm NO new files in `Pictures/<Folder>/` yet → Approve Export → confirm files appear, Audit counts match the batch, progress reached total, Copy Log pastes a sane log → Done returns to a cleared Home. Report exact counts.
+- **Next Single Task:** After owner device proof passes, tick ROADMAP Chat 5, remove "PENDING DEVICE PROOF" notes, then Chat 6 (V1 Device Lock).
 
 ---
 ## Session Update (Chat 4)

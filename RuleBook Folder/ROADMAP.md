@@ -11,7 +11,7 @@ Work advances ONLY when a chat's "Done When" check passes.
   - *Done when:* Misnamed WEBP exports as real JPG in `Pictures/<Folder>/` with verified EXIF dates and zero crashes. **Freeze Zone 2.**
 - [x] **Chat 4 — Zone 3A (Flutter Bridge & Home):** Build `bridge_client` + `home_screen` (waiting state, preset chips, custom subfolder name + recent chips).
   - *Done when:* App receives Share intent cleanly and passes timing settings + folder name.
-- [ ] **Chat 5 — Zone 3B (Preview & Audit UI):** Build `dry_run_screen` + `audit_screen` (warning badges, Approve gate, progress display, Copy Log).
+- [x] **Chat 5 — Zone 3B (Preview & Audit UI):** Build `dry_run_screen` + `audit_screen` (warning badges, Approve gate, progress display, Copy Log).
   - *Done when:* Dry Run writes 0 files before Approve, Approve writes & verifies batch, Audit shows exact counts. **Freeze Zone 3.**
 - [ ] **Chat 6 — V1 Device Lock:** Real-device test on Infinix Smart 8 (burst WEBP + disguised JPG + corrupt file test → copy `Pictures/<Folder>/` to Windows and confirm viewing order).
   - *Done when:* All tests pass. Save backup **`v1-working`** and **Freeze V1.**
