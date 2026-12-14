@@ -9,7 +9,7 @@ Work advances ONLY when a chat's "Done When" check passes.
   - *Done when:* Sharing 1 image and multiple mixed images delivers real names, `dateModifiedSec`, and `_ID` clues cleanly.
 - [x] **Chat 3 — Zone 2B (Kotlin Export & EXIF Safety):** Build `image_exporter` + `exif_writer` (`IS_PENDING`, real-byte WEBP→JPG decode, memory recycling, EXIF write + read-back verify, URI re-check).
   - *Done when:* Misnamed WEBP exports as real JPG in `Pictures/<Folder>/` with verified EXIF dates and zero crashes. **Freeze Zone 2.**
-- [ ] **Chat 4 — Zone 3A (Flutter Bridge & Home):** Build `bridge_client` + `home_screen` (waiting state, preset chips, custom subfolder name + recent chips).
+- [x] **Chat 4 — Zone 3A (Flutter Bridge & Home):** Build `bridge_client` + `home_screen` (waiting state, preset chips, custom subfolder name + recent chips).
   - *Done when:* App receives Share intent cleanly and passes timing settings + folder name.
 - [ ] **Chat 5 — Zone 3B (Preview & Audit UI):** Build `dry_run_screen` + `audit_screen` (warning badges, Approve gate, progress display, Copy Log).
   - *Done when:* Dry Run writes 0 files before Approve, Approve writes & verifies batch, Audit shows exact counts. **Freeze Zone 3.**

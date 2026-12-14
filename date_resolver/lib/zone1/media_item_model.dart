@@ -38,9 +38,9 @@ enum WarningBadge {
 
 /// Timeline reconstruction settings with locked V1 defaults.
 class TimelineSettings {
-  static const List<int> stepOffsetPresetsSec = [1, 2, 5, 10];
-  static const List<int> sessionPausePresetsSec = [10, 15, 30, 60];
-  static const List<int> batchGapPresetsSec = [0, 60, 180, 300, 600];
+  static const List<int> stepOffsetPresetsSec = [1, 2, 3, 7, 10];
+  static const List<int> sessionPausePresetsSec = [10, 20, 30, 40, 50, 60];
+  static const List<int> batchGapPresetsSec = [0, 60, 120, 180, 300, 420, 600];
 
   final int stepOffsetSec;
   final int sessionPauseThresholdSec;
@@ -48,7 +48,7 @@ class TimelineSettings {
 
   const TimelineSettings({
     this.stepOffsetSec = 1,
-    this.sessionPauseThresholdSec = 15,
+    this.sessionPauseThresholdSec = 30,
     this.batchGapSec = 180,
   });
 }

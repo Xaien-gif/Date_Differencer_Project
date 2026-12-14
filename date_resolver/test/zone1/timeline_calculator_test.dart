@@ -49,7 +49,7 @@ void main() {
       final result = TimelineCalculator.calculate([
         _clue(order: 0, sec: base),
         _clue(order: 1, sec: base),
-        _clue(order: 2, sec: base + 5), // gap 5s < 15s, no collision
+        _clue(order: 2, sec: base + 5), // gap 5s < 30s, same session, no step
       ]);
       expect(result.map((e) => e.assignedTimeSec), [base, base + 1, base + 5]);
       expect(result[0].warningBadges, isEmpty);
@@ -80,7 +80,7 @@ void main() {
         ...List.generate(20, (i) => _clue(order: i, sec: threeAm)),
         _clue(order: 20, sec: threeAm + 15),
       ];
-      const offSettings = TimelineSettings(batchGapSec: 0);
+      const offSettings = TimelineSettings(batchGapSec: 0, sessionPauseThresholdSec: 15);
       final offResult = TimelineCalculator.calculate(
         burstWithOff,
         settings: offSettings,

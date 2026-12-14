@@ -2,28 +2,28 @@
 
 ## Current Status
 - **Project:** Date Resolver (V1)
-- **Active Milestone:** Chat 4 — Zone 3A (Flutter Bridge & Home)
-- **Frozen Files:**
+- **Active Milestone:** Chat 5 — Zone 3B (Preview & Audit UI)
+- **Frozen Files:** (line counts = total lines incl. blanks, verified 2026-12-14)
   - `date_resolver/lib/zone1/media_item_model.dart` (112 lines) — **FROZEN**
   - `date_resolver/lib/zone1/timeline_sorter.dart` (28 lines) — **FROZEN**
   - `date_resolver/lib/zone1/timeline_calculator.dart` (105 lines) — **FROZEN**
   - `date_resolver/lib/zone1/collision_resolver.dart` (68 lines) — **FROZEN**
-  - `date_resolver/android/app/src/main/AndroidManifest.xml` (56 lines) — **FROZEN**
-  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ShareReceiver.kt` (105 lines) — **FROZEN**
-  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageHeaderSniffer.kt` (126 lines) — **FROZEN**
-  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/MediaStoreResolver.kt` (148 lines) — **FROZEN**
+  - `date_resolver/android/app/src/main/AndroidManifest.xml` (44 lines) — **FROZEN**
+  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ShareReceiver.kt` (131 lines) — **FROZEN**
+  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageHeaderSniffer.kt` (153 lines) — **FROZEN**
+  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/MediaStoreResolver.kt` (188 lines) — **FROZEN** ⚠️ exceeds 170 total-line cap (169 non-blank); pre-existing, frozen — do not touch without owner approval (see Chat 4 session note).
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageExporter.kt` (163 lines) — **FROZEN**
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ExifWriter.kt` (92 lines) — **FROZEN**
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageDecodeHelper.kt` (111 lines) — **FROZEN**
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/BridgeChannelHandler.kt` (135 lines) — **FROZEN**
-- **App Code Status:** Zone 1 and Zone 2 (intake + export) are complete, tested on Infinix X6525, and frozen. Temporary `lib/main.dart` stays unfrozen; it will be replaced by Chat 4's `bridge_client` + `home_screen`.
+- **App Code Status:** Zone 1 + Zone 2 (intake + export) complete, tested, frozen. Zone 3A (`bridge_client`, `home_screen`) complete and tested on real device. Zone 3B (`dry_run_screen` + `audit_screen`) is next.
 
-## Today's Exact Task (Chat 4)
-Build **Zone 3A (Flutter Bridge & Home)** — thin Flutter UI, Zone 1 stays frozen:
-1. `bridge_client` — clean `MethodChannel` messenger (`com.example.date_resolver/bridge`) with fixed error codes; never logs full private paths/URIs. Handles `ping`, `hasPendingSharedItems`, `getPendingSharedItems`, `exportItems`, and listens for `onSharedMediaReady` / `onExportProgress`.
-2. `home_screen` — waiting state + share instructions, Step/Pause/Gap preset selectors (defaults: Step 1s, Pause 15s, Gap 3m), recent-folder chips + custom export folder input (default `DateResolver`).
-3. Replace the temporary `lib/main.dart` test hook with the real `bridge_client` + `home_screen` wiring. Keep `MainActivity.kt` tiny.
-- **Done when:** App receives Share intent cleanly and passes timing settings + folder name to Zone 1/2 pipeline (dry-run preview is Chat 5, not here).
+## Today's Exact Task (Chat 5)
+Build **Zone 3B (Preview & Audit UI)** — the dry-run preview + approve gate + audit log:
+1. `dry_run_screen` — show the computed plan (target names, assigned times, warning badges), an **Approve** button (writes files) and a back/edit button. **Zero files written before Approve.**
+2. `audit_screen` — per-file result (success/fail, reason), summary counts (succeeded/failed), progress display via `onExportProgress` stream, and a Copy Log button.
+3. Wire `home_screen` → `dry_run_screen` → `audit_screen` navigation. Call `bridge.exportItems()` only on Approve.
+- **Done when:** Dry Run writes 0 files before Approve; Approve writes & verifies the batch; Audit shows exact counts. **Freeze Zone 3.**
 
 ## Active Contract for Today
 - **MethodChannel:** `com.example.date_resolver/bridge`
@@ -32,7 +32,31 @@ Build **Zone 3A (Flutter Bridge & Home)** — thin Flutter UI, Zone 1 stays froz
 - Remember: Originals are strictly read-only, never write files before Approve (Approve gate is Chat 5), and never log full private paths/URIs.
 
 ## Next Milestone After This Passes
-Update this file for **Chat 5 (Zone 3B: Preview & Audit UI)** (`dry_run_screen` + `audit_screen`).
+Update this file for **Chat 6 (V1 Device Lock)** — full real-device batch test, then freeze V1.
+
+---
+## Session Update (Chat 4)
+- **Date:** 2026-12-14
+- **Task Completed:** Built Zone 3A (`bridge_client`, `bridge_models`, `home_screen`, `preset_selector`, `plan_list`), replaced temporary `lib/main.dart` test hook with real `DateResolverApp` → `HomeScreen`, and verified on real device (Infinix X6525). Owner then approved a preset change + animation smoothing (see below).
+- **Files Changed / Created:**
+  - Created `date_resolver/lib/zone3/bridge_client.dart` (102 lines) — MethodChannel messenger, typed streams for `onSharedMediaReady` / `onExportProgress`
+  - Created `date_resolver/lib/zone3/bridge_models.dart` (112 lines) — `ResolvedMediaItem`, `ExportItemRequest`, `ExportFileLog`, `ExportResult`, `ExportProgress`
+  - Created `date_resolver/lib/zone3/home_screen.dart` (168 lines) — waiting state, preset selectors, folder input + recent chips, live Zone 1 dry-run plan (no writes)
+  - Created `date_resolver/lib/zone3/preset_selector.dart` (45 lines), `date_resolver/lib/zone3/plan_list.dart` (29 lines)
+  - Replaced `date_resolver/lib/main.dart` (17 lines)
+  - **Owner-approved frozen edit:** `media_item_model.dart` preset lists + defaults (Step `[1,2,3,7,10]` default 1s; Pause `[10,20,30,40,50,60]` default **30s** was 15s; Gap `[Off,1m,2m,3m,5m,7m,10m]` default 3m). Updated `media_item_model_test.dart` + `timeline_calculator_test.dart` accordingly. No logic change.
+  - `home_screen.dart` polish: defaults derived from `TimelineSettings()`, `AnimatedSwitcher` (300ms) around plan list for smooth preset switching.
+  - Updated `DECISIONS.md` (preset values) and, in this pass, `ROADMAP.md` (Chat 4 ✅) + this file.
+- **Tests Run & Real Results:**
+  - `flutter analyze`: `No issues found!`
+  - `flutter test`: `21/21` passed.
+  - `flutter build apk --debug`: success.
+  - **Real device (Infinix X6525):** ✅ PASSED — home screen renders, Share intent received ("11 items ready", populated plan list), presets update plan, new preset lists + smooth animation confirmed by owner screenshots.
+- **Frozen Files (now):** Zone 1 + Zone 2 (unchanged in Chat 4 except owner-approved preset constants in `media_item_model.dart`). Zone 3A files are **not** frozen yet — Zone 3 freezes after Chat 5 per ROADMAP.
+- **Problems / Limits Found:**
+  - Line-count audit: `MediaStoreResolver.kt` is 188 total lines (169 non-blank), over the 170 total-line cap. Pre-existing and frozen; recorded here, not edited. Owner decision needed only if we ever enforce total-line counting strictly.
+  - Custom numeric timing input remains **V2-deferred** per DECISIONS.md (owner confirmed, not added).
+- **Next Single Task:** Chat 5 — Build Zone 3B (`dry_run_screen` + `audit_screen`, Approve gate).
 
 ---
 ## Session Update (Chat 3)

@@ -6,7 +6,7 @@ void main() {
     test('uses V1 locked default presets', () {
       const settings = TimelineSettings();
       expect(settings.stepOffsetSec, 1);
-      expect(settings.sessionPauseThresholdSec, 15);
+      expect(settings.sessionPauseThresholdSec, 30);
       expect(settings.batchGapSec, 180);
     });
   });

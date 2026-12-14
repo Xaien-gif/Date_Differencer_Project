@@ -9,9 +9,9 @@
    - **Outputs:** Export strictly as new **JPG** files.
 3. **Export Save Location [AGREED]:** Saves into `Pictures/<ChosenFolderName>/` (default: `DateResolver`). Users can type any subfolder name or tap recent folder chips inside `Pictures/`. Avoids slow SAF permission bugs in V1.
 4. **Timeline Default Presets [AGREED]:**
-   - Step Offset: default `1s` (presets: 1s, 2s, 5s, 10s)
-   - Session Pause Threshold: default `15s` (presets: 10s, 15s, 30s, 60s)
-   - Batch Gap: default `3m` (presets: Off, 1m, 3m, 5m, 10m)
+   - Step Offset: default `1s` (presets: 1s, 2s, 3s, 7s, 10s)
+   - Session Pause Threshold: default `30s` (presets: 10s, 20s, 30s, 40s, 50s, 60s)
+   - Batch Gap: default `3m` (presets: Off, 1m, 2m, 3m, 5m, 7m, 10m)
 5. **Timezone & Privacy (GPS) [AGREED]:** Write EXIF `DateTime*` and `OffsetTime*` using the device's current local timezone. Strip private GPS EXIF in V1 by default (re-encoding to JPG cleans old tags safely).
 6. **Edge-Case & Safety Policies [AGREED]:**
    - **Dry Run First:** Zero writes until user taps Approve.
