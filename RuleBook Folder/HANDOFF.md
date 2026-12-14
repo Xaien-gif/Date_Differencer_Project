@@ -2,7 +2,7 @@
 
 ## Current Status
 - **Project:** Date Resolver (V1)
-- **Active Milestone:** Chat 3 — Zone 2B (Kotlin Export & EXIF Safety)
+- **Active Milestone:** Chat 4 — Zone 3A (Flutter Bridge & Home)
 - **Frozen Files:**
   - `date_resolver/lib/zone1/media_item_model.dart` (112 lines) — **FROZEN**
   - `date_resolver/lib/zone1/timeline_sorter.dart` (28 lines) — **FROZEN**
@@ -12,25 +12,47 @@
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ShareReceiver.kt` (105 lines) — **FROZEN**
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageHeaderSniffer.kt` (126 lines) — **FROZEN**
   - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/MediaStoreResolver.kt` (148 lines) — **FROZEN**
-- **App Code Status:** Zone 1 and Zone 2A intake/resolution are complete, tested on Infinix X6525, and frozen. `BridgeChannelHandler.kt` and temporary `lib/main.dart` stay unfrozen for Chat 3/4 wiring.
+  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageExporter.kt` (163 lines) — **FROZEN**
+  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ExifWriter.kt` (92 lines) — **FROZEN**
+  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageDecodeHelper.kt` (111 lines) — **FROZEN**
+  - `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/BridgeChannelHandler.kt` (135 lines) — **FROZEN**
+- **App Code Status:** Zone 1 and Zone 2 (intake + export) are complete, tested on Infinix X6525, and frozen. Temporary `lib/main.dart` stays unfrozen; it will be replaced by Chat 4's `bridge_client` + `home_screen`.
 
-## Today's Exact Task (Chat 3)
-Build and test **Zone 2B (Kotlin Export & EXIF Safety)** one file at a time (150–170 lines max each), keeping `MainActivity.kt` tiny:
-1. Add `androidx.exifinterface` dependency to `date_resolver/android/app/build.gradle.kts` if needed.
-2. `image_exporter` — Re-check URI read permission right before export; decode 1 image at a time with downsampling guard + `recycle()`; convert JPG/WEBP/PNG/HEIC/animated first-frame into genuine `.jpg` inside `Pictures/<TargetFolder>/` using `MediaStore` `IS_PENDING = 1`.
-3. `exif_writer` — Write `DateTimeOriginal`, `DateTimeDigitized`, `DateTime`, and `OffsetTime*` (device local timezone; strip GPS in V1), read EXIF back to verify match, verify `size > 0`, publish (`IS_PENDING = 0`), and clean up only incomplete files this app created on failure.
-4. Wire export call through `BridgeChannelHandler.kt` with foreground progress + fixed error codes and exact Audit Result shape.
+## Today's Exact Task (Chat 4)
+Build **Zone 3A (Flutter Bridge & Home)** — thin Flutter UI, Zone 1 stays frozen:
+1. `bridge_client` — clean `MethodChannel` messenger (`com.example.date_resolver/bridge`) with fixed error codes; never logs full private paths/URIs. Handles `ping`, `hasPendingSharedItems`, `getPendingSharedItems`, `exportItems`, and listens for `onSharedMediaReady` / `onExportProgress`.
+2. `home_screen` — waiting state + share instructions, Step/Pause/Gap preset selectors (defaults: Step 1s, Pause 15s, Gap 3m), recent-folder chips + custom export folder input (default `DateResolver`).
+3. Replace the temporary `lib/main.dart` test hook with the real `bridge_client` + `home_screen` wiring. Keep `MainActivity.kt` tiny.
+- **Done when:** App receives Share intent cleanly and passes timing settings + folder name to Zone 1/2 pipeline (dry-run preview is Chat 5, not here).
 
 ## Active Contract for Today
-- **Zone 3 -> Zone 2 (Approved Export Request):**
-  `{ targetFolderName, items: [{ uriString, targetName, assignedTimeSec }] }`
-- **Zone 2 -> Zone 3 (Audit Result):**
-  `{ succeededCount, warningCount, failedCount, fileLogs: [{ originalName, targetName, status, errorCode, reason }] }`
 - **MethodChannel:** `com.example.date_resolver/bridge`
-- Remember: Originals are strictly read-only, never write files before Approve, and never log full private paths/URIs.
+- **Bridge client methods:** `ping`, `hasPendingSharedItems`, `getPendingSharedItems`, `exportItems`
+- **Native → Flutter callbacks:** `onSharedMediaReady` (count), `onExportProgress` (current, total)
+- Remember: Originals are strictly read-only, never write files before Approve (Approve gate is Chat 5), and never log full private paths/URIs.
 
 ## Next Milestone After This Passes
-Update this file for **Chat 4 (Zone 3A: Flutter Bridge & Home)** (`bridge_client` + `home_screen`).
+Update this file for **Chat 5 (Zone 3B: Preview & Audit UI)** (`dry_run_screen` + `audit_screen`).
+
+---
+## Session Update (Chat 3)
+- **Date:** 2026-12-14
+- **Task Completed:** Built Zone 2B (`ImageExporter.kt`, `ExifWriter.kt`, `ImageDecodeHelper.kt`), wired export through `BridgeChannelHandler.kt`, and fixed the export verification false-negative bug.
+- **Bug Fixed:** Export reported `size=0, exifOk=true` for every file. Root cause: `querySize()` read the MediaStore `_size` column while the item was still `IS_PENDING = 1`, which returns 0 on Android 13/XOS 13 even though bytes were written (the EXIF read-back proved content was valid). Fix: replaced the `_size` column check with the byte count returned by `File.copyTo()` (`bytesWritten > 0`), which measures the actual bytes written to MediaStore. Removed the now-unused `querySize()` function and `OpenableColumns` import.
+- **Files Changed / Created:**
+  - Created `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageExporter.kt` (163 lines) — unfrozen
+  - Created `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ExifWriter.kt` (92 lines) — unfrozen
+  - Created `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/ImageDecodeHelper.kt` (111 lines) — unfrozen
+  - Updated `date_resolver/android/app/src/main/kotlin/com/example/date_resolver/BridgeChannelHandler.kt` (135 lines) — added `exportItems` handler
+  - Updated `date_resolver/lib/main.dart` (165 lines; temporary Chat 3 export test hook)
+- **Tests Run & Real Results:**
+  - `flutter analyze` in `date_resolver/`: `No issues found!`
+  - `flutter test` in `date_resolver/`: `21/21` passed.
+  - **Real-device export test on Infinix X6525 (Android 13 / XOS 13):** ✅ PASSED — shared 11 WEBP images (disguised as `.png`), tapped Export, result `Succeeded: 11, Failed: 0`. New JPG files appeared in `Pictures/DateResolverTest/` and are visible in the Gallery app. Files are brand new (originals untouched).
+- **Frozen Files (now):** Zone 1 + all of Zone 2 (2A + 2B).
+- **Problems / Limits Found:**
+  - The `_size` MediaStore column is unreliable while `IS_PENDING = 1`; always verify size via stream byte count or temp-file length, not the column, on pending items.
+- **Next Single Task:** Chat 4 — Build Zone 3A (`bridge_client` + `home_screen`).
 
 ---
 ## Session Update (Chat 2)

@@ -7,7 +7,7 @@ Work advances ONLY when a chat's "Done When" check passes.
   - *Done when:* `flutter test` proves burst tie-breaking, Batch Gap `3:00:50 → 3:03:50`, `0`-date fallback, and duplicate naming. **Freeze Zone 1.**
 - [x] **Chat 2 — Zone 2A (Kotlin Intake & Resolution):** Build `share_receiver` + `mediastore_resolver` (3-tier lookup) + basic `MethodChannel` test hook.
   - *Done when:* Sharing 1 image and multiple mixed images delivers real names, `dateModifiedSec`, and `_ID` clues cleanly.
-- [ ] **Chat 3 — Zone 2B (Kotlin Export & EXIF Safety):** Build `image_exporter` + `exif_writer` (`IS_PENDING`, real-byte WEBP→JPG decode, memory recycling, EXIF write + read-back verify, URI re-check).
+- [x] **Chat 3 — Zone 2B (Kotlin Export & EXIF Safety):** Build `image_exporter` + `exif_writer` (`IS_PENDING`, real-byte WEBP→JPG decode, memory recycling, EXIF write + read-back verify, URI re-check).
   - *Done when:* Misnamed WEBP exports as real JPG in `Pictures/<Folder>/` with verified EXIF dates and zero crashes. **Freeze Zone 2.**
 - [ ] **Chat 4 — Zone 3A (Flutter Bridge & Home):** Build `bridge_client` + `home_screen` (waiting state, preset chips, custom subfolder name + recent chips).
   - *Done when:* App receives Share intent cleanly and passes timing settings + folder name.

@@ -16,6 +16,8 @@ class BridgeChannelHandler(
     companion object {
         const val CHANNEL_NAME = "com.example.date_resolver/bridge"
         private const val ERR_RESOLVE_FAILED = "ERR_RESOLVE_FAILED"
+        private const val ERR_EXPORT_FAILED = "ERR_EXPORT_FAILED"
+        private const val ERR_INVALID_ARGS = "ERR_INVALID_ARGS"
     }
 
     private val lock = Any()
@@ -58,6 +60,7 @@ class BridgeChannelHandler(
                 result.success(hasItems)
             }
             "getPendingSharedItems" -> resolvePendingItems(result)
+            "exportItems" -> executeExport(call, result)
             else -> result.notImplemented()
         }
     }
@@ -81,6 +84,42 @@ class BridgeChannelHandler(
                 mainHandler.post {
                     if (!disposed) {
                         result.error(ERR_RESOLVE_FAILED, "Failed to resolve shared items", null)
+                    }
+                }
+            }
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun executeExport(call: MethodCall, result: MethodChannel.Result) {
+        val folderName = call.argument<String>("targetFolderName") ?: "DateResolver"
+        val rawItems = call.argument<List<Map<String, Any?>>>("items")
+        if (rawItems.isNullOrEmpty()) {
+            result.error(ERR_INVALID_ARGS, "No items provided for export", null)
+            return
+        }
+
+        executor.execute {
+            try {
+                val exportResult = ImageExporter.exportBatch(
+                    appContext,
+                    folderName,
+                    rawItems,
+                ) { current, total ->
+                    mainHandler.post {
+                        if (!disposed) {
+                            channel?.invokeMethod(
+                                "onExportProgress",
+                                mapOf("current" to current, "total" to total),
+                            )
+                        }
+                    }
+                }
+                mainHandler.post { if (!disposed) result.success(exportResult) }
+            } catch (e: Exception) {
+                mainHandler.post {
+                    if (!disposed) {
+                        result.error(ERR_EXPORT_FAILED, e.message ?: "Export batch failed", null)
                     }
                 }
             }
