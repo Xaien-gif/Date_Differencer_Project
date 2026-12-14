@@ -10,7 +10,10 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         bridgeHandler?.dispose()
-        bridgeHandler = BridgeChannelHandler(applicationContext).also {
+        bridgeHandler = BridgeChannelHandler(
+            applicationContext,
+            onExitToHome = { moveTaskToBack(true) },
+        ).also {
             it.attach(flutterEngine.dartExecutor.binaryMessenger, intent)
         }
     }

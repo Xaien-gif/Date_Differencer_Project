@@ -95,6 +95,14 @@ class _AuditScreenState extends State<AuditScreen> {
     }
   }
 
+  void _finish() {
+    // Fire-and-forget: send the task behind Android Home now, then pop
+    // true so Home clears its plan. The native call does not depend on
+    // this widget staying alive, and errors are swallowed in the bridge.
+    unawaited(widget.bridge.exitToHome());
+    Navigator.of(context).pop(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -130,9 +138,7 @@ class _AuditScreenState extends State<AuditScreen> {
               ),
               const SizedBox(height: 8),
               ElevatedButton(
-                onPressed: _running
-                    ? null
-                    : () => Navigator.of(context).pop(true),
+                onPressed: _running ? null : _finish,
                 child: const Text('Done'),
               ),
             ],

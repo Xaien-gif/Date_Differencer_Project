@@ -11,6 +11,7 @@ import java.util.concurrent.Executors
 
 class BridgeChannelHandler(
     private val appContext: Context,
+    private val onExitToHome: () -> Unit = {},
 ) : MethodChannel.MethodCallHandler {
 
     companion object {
@@ -61,6 +62,10 @@ class BridgeChannelHandler(
             }
             "getPendingSharedItems" -> resolvePendingItems(result)
             "exportItems" -> executeExport(call, result)
+            "exitToHome" -> {
+                onExitToHome()
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }

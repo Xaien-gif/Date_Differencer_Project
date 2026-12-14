@@ -6,6 +6,7 @@ import 'package:date_resolver/zone1/media_item_model.dart';
 import 'package:date_resolver/zone3/bridge_client.dart';
 import 'package:date_resolver/zone3/bridge_models.dart';
 import 'package:date_resolver/zone3/dry_run_screen.dart';
+import 'package:date_resolver/zone3/plan_list.dart';
 
 /// Counts export calls; items named `bad*` fail, others succeed.
 class FakeBridge extends BridgeClient {
@@ -88,6 +89,10 @@ void main() {
   testWidgets('Dry Run writes nothing; Approve exports once; Audit counts', (
     WidgetTester tester,
   ) async {
+    // Tall surface: refined cards (tap hint row) are taller, so both cards
+    // must be built/visible without scrolling the lazy list.
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final fake = FakeBridge();
     bool? dryRunResult;
 
@@ -119,26 +124,82 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Dry Run Preview'), findsOneWidget);
-    expect(find.text('1. a.jpg'), findsOneWidget);
-    expect(find.text('2. bad.jpg'), findsOneWidget);
-    const d0 =
-        '#0 | dateModifiedSec: 1796054643 | id: 1000102232 | format: WEBP | animated: false';
-    const d1 =
-        '#1 | dateModifiedSec: 1794903957 | id: 1000102199 | format: PNG | animated: true';
-    expect(find.text(d0), findsOneWidget);
-    expect(find.text(d1), findsOneWidget);
+    // Phase A cards: big number = final position; share order small;
+    // MediaStore ID + detected format joined by incomingOrder (reversed
+    // fixture above proves the join is not positional).
+    expect(
+      find.textContaining('#1 · FileName', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('#2 · FileName', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('FileName: a.png', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('FileName: bad.png', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Detected: WEBP → Output: JPG'), findsOneWidget);
+    expect(find.text('Detected: PNG → Output: JPG'), findsOneWidget);
+    expect(find.text('1000102232'), findsOneWidget);
+    expect(find.text('1000102199'), findsOneWidget);
+    expect(find.text('Share order'), findsNWidgets(2));
+    // Refined rows (owner spec 2026-12-14): Row 1 names the real winning
+    // source (MediaStore DATE_MODIFIED in V1 — see TimelineCalculator),
+    // old "Original time" label is gone, tap hint shows on every card.
+    expect(find.text('Source (MediaStore)'), findsNWidgets(2));
+    expect(find.text('Resolved time'), findsNWidgets(2));
+    expect(find.text('Original time'), findsNothing);
+    expect(find.text('Tap card for raw fields'), findsNWidgets(2));
+    expect(find.text('Output file'), findsNWidgets(2));
+    expect(find.text('a.jpg'), findsOneWidget);
+    expect(find.text('bad.jpg'), findsOneWidget);
+    // Readable dates with seconds on Original/Resolved/Date modified rows.
+    expect(
+      find.textContaining(RegExp(r'· \d{2}:\d{2}:\d{2} [AP]M')),
+      findsNWidgets(6),
+    );
+    // Adjustment pill only when assigned != original (item 1 is +1s).
+    expect(find.text('+1s'), findsOneWidget);
+    // Old raw tracking line / animated noise is gone from the cards.
+    expect(find.textContaining('animated:'), findsNothing);
+    expect(find.textContaining('dateModifiedSec:'), findsNothing);
+    expect(find.text('WEBP → JPG'), findsNothing);
     expect(find.textContaining('+1s Step'), findsOneWidget);
     expect(find.textContaining('Collision Rename'), findsOneWidget);
-    // `.png`-named WEBP bytes are labelled actual WEBP so `.png -> .jpg`
-    // does not look like an extension mismatch; plain names stay plain.
-    expect(find.text('From: a.png (actual: WEBP)'), findsOneWidget);
-    expect(find.text('From: bad.png'), findsOneWidget);
     expect(
       find.text('No files have been written yet. Originals are read-only.'),
       findsOneWidget,
     );
     expect(find.textContaining('content://'), findsNothing);
     expect(fake.exportCalls, 0);
+
+    // Tap-to-inspect: tapping card #1 opens the raw-fields bottom sheet
+    // (real V1 fields only — raw DATE_MODIFIED sec, format, animated flag,
+    // full names; never a URI). Tapping Close returns to the preview.
+    await tester.tap(
+      find.textContaining('FileName: a.png', findRichText: true),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Raw fields'), findsOneWidget);
+    expect(find.text('DATE_MODIFIED (sec)'), findsOneWidget);
+    expect(find.text('1796054643'), findsOneWidget);
+    expect(find.text('WEBP'), findsOneWidget);
+    expect(find.text('Animated'), findsOneWidget);
+    expect(find.text('false'), findsOneWidget);
+    expect(
+      find.text('a.jpg'),
+      findsNWidgets(2),
+    ); // card (truncated) + sheet (full)
+    expect(find.textContaining('V1 reads no EXIF'), findsOneWidget);
+    expect(find.textContaining('content://'), findsNothing);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Raw fields'), findsNothing);
 
     await tester.tap(find.text('Back / Edit'));
     await tester.pumpAndSettle();
@@ -166,5 +227,31 @@ void main() {
     expect(find.text('open'), findsOneWidget);
     expect(dryRunResult, isTrue);
     expect(fake.exportCalls, 1);
+  });
+
+  testWidgets('cards fit 360dp width without overflow (no date wrapping)', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: PlanListView(plan: _plan(), resolvedItems: _resolvedItems()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      find.textContaining('#1 · FileName', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Source (MediaStore)'), findsNWidgets(2));
+    expect(find.text('Tap card for raw fields'), findsNWidgets(2));
   });
 }

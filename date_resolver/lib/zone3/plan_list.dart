@@ -2,16 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../zone1/media_item_model.dart';
 import 'bridge_models.dart';
+import 'plan_card.dart';
 
-/// Scrollable list of Zone 1 dry-run plan items.
-/// Shows sorted position, incoming #, MediaStore details, original ->
-/// target name, original vs assigned time, and warning badges.
+/// Scrollable list of Zone 1 dry-run plan items as cleaner preview cards
+/// (Phase A, see [PlanCard]). Display only: formatting/truncation never
+/// changes the real export names, times, or processing order.
 class PlanListView extends StatelessWidget {
   final List<DryRunItem> plan;
   final TimelineSettings settings;
 
   /// Zone 2 resolved items, joined to plan items by [DryRunItem.incomingOrder].
-  /// Carries the official MediaStore ID, raw modified sec, format, animated flag.
+  /// Carries the official MediaStore ID, raw modified sec, and sniffed format.
   final List<ResolvedMediaItem> resolvedItems;
 
   /// True when nested inside another scrollable (Home page): size to content
@@ -26,12 +27,6 @@ class PlanListView extends StatelessWidget {
     this.shrinkWrap = false,
   });
 
-  static String formatTime(int sec) {
-    final d = DateTime.fromMillisecondsSinceEpoch(sec * 1000);
-    String p(int n) => n.toString().padLeft(2, '0');
-    return '${d.year}-${p(d.month)}-${p(d.day)} ${p(d.hour)}:${p(d.minute)}:${p(d.second)}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final byOrder = {
@@ -41,71 +36,16 @@ class PlanListView extends StatelessWidget {
       shrinkWrap: shrinkWrap,
       physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
       itemCount: plan.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final item = plan[index];
-        return _tile(index, item, byOrder[item.incomingOrder]);
+        return PlanCard(
+          index: index,
+          item: item,
+          resolved: byOrder[item.incomingOrder],
+          settings: settings,
+        );
       },
-    );
-  }
-
-  static String _extension(String name) {
-    final dot = name.lastIndexOf('.');
-    return dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
-  }
-
-  /// A `.png`-named file can really be WEBP bytes (sniffed in Zone 2, flagged
-  /// with the webpToJpg badge in Zone 1). Say so, so `.png -> .jpg` with a
-  /// `WEBP → JPG` badge does not look like a mismatch. Output is always JPG.
-  static String fromLabel(DryRunItem item) {
-    final mismatched =
-        item.warningBadges.contains(WarningBadge.webpToJpg) &&
-        _extension(item.originalName) != 'webp';
-    final suffix = mismatched ? ' (actual: WEBP)' : '';
-    return 'From: ${item.originalName}$suffix';
-  }
-
-  /// Official tracking line restored from the old Zone 2A hook display:
-  /// incoming share position, raw modified sec, MediaStore ID, sniffed
-  /// format, animated flag. [DryRunItem] alone drops the last four fields.
-  static String detailsLabel(DryRunItem item, ResolvedMediaItem? resolved) {
-    if (resolved == null) return '#${item.incomingOrder}';
-    return [
-      '#${item.incomingOrder}',
-      'dateModifiedSec: ${resolved.dateModifiedSec}',
-      'id: ${resolved.mediaStoreId ?? 'unknown'}',
-      'format: ${resolved.realFormatHint ?? 'unknown'}',
-      'animated: ${resolved.isAnimated}',
-    ].join(' | ');
-  }
-
-  Widget _tile(int index, DryRunItem item, ResolvedMediaItem? resolved) {
-    return ListTile(
-      title: Text('${index + 1}. ${item.targetName}'),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(detailsLabel(item, resolved)),
-          Text(fromLabel(item)),
-          Text('Original: ${formatTime(item.originalTimeSec)}'),
-          Text('Assigned: ${formatTime(item.assignedTimeSec)}'),
-          if (item.warningBadges.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: item.warningBadges
-                  .map(
-                    (b) => Chip(
-                      label: Text(b.labelFor(settings)),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  )
-                  .toList(),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

@@ -95,6 +95,18 @@ class BridgeClient {
     }
   }
 
+  /// Sends this app's task to the background (Android Home). Fire-and-forget:
+  /// no handler in widget tests / non-Android is fine.
+  Future<void> exitToHome() async {
+    try {
+      await _channel.invokeMethod<void>('exitToHome');
+    } on MissingPluginException {
+      // No native side (tests / desktop): nothing to do.
+    } on PlatformException {
+      // Exit is best-effort; never surface an error for it.
+    }
+  }
+
   void dispose() {
     _readyController.close();
     _progressController.close();
