@@ -13,7 +13,7 @@ Work advances ONLY when a chat's "Done When" check passes.
   - *Done when:* App receives Share intent cleanly and passes timing settings + folder name.
 - [x] **Chat 5 — Zone 3B (Preview & Audit UI):** Build `dry_run_screen` + `audit_screen` (warning badges, Approve gate, progress display, Copy Log).
   - *Done when:* Dry Run writes 0 files before Approve, Approve writes & verifies batch, Audit shows exact counts. **Freeze Zone 3.**
-- [ ] **Chat 6 — V1 Device Lock:** Real-device test on Infinix Smart 8 (burst WEBP + disguised JPG + corrupt file test → copy `Pictures/<Folder>/` to Windows and confirm viewing order).
+- [x] **Chat 6 — V1 Device Lock:** Real-device test on Infinix Smart 8 (burst WEBP + disguised JPG + corrupt file test → copy `Pictures/<Folder>/` to Windows and confirm viewing order). **Passed on device 2026-12-15** (owner side-by-side compare: burst anime sequence sorted correctly); backup `v1-working` saved, **V1 Frozen**.
   - *Done when:* All tests pass. Save backup **`v1-working`** and **Freeze V1.**
 
 ## V2: Safe Upgrades (One Piece at a Time After `v1-working`)
