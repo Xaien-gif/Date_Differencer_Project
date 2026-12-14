@@ -1,12 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../zone1/media_item_model.dart';
+import 'bridge_models.dart';
 
 /// Scrollable list of Zone 1 dry-run plan items.
-/// Shows original -> target name, original vs assigned time, warning badges.
+/// Shows sorted position, incoming #, MediaStore details, original ->
+/// target name, original vs assigned time, and warning badges.
 class PlanListView extends StatelessWidget {
   final List<DryRunItem> plan;
   final TimelineSettings settings;
+
+  /// Zone 2 resolved items, joined to plan items by [DryRunItem.incomingOrder].
+  /// Carries the official MediaStore ID, raw modified sec, format, animated flag.
+  final List<ResolvedMediaItem> resolvedItems;
 
   /// True when nested inside another scrollable (Home page): size to content
   /// and let the outer scrollable handle dragging.
@@ -16,6 +22,7 @@ class PlanListView extends StatelessWidget {
     super.key,
     required this.plan,
     this.settings = const TimelineSettings(),
+    this.resolvedItems = const [],
     this.shrinkWrap = false,
   });
 
@@ -27,12 +34,18 @@ class PlanListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final byOrder = {
+      for (final item in resolvedItems) item.incomingOrder: item,
+    };
     return ListView.separated(
       shrinkWrap: shrinkWrap,
       physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
       itemCount: plan.length,
       separatorBuilder: (_, _) => const Divider(height: 1),
-      itemBuilder: (context, index) => _tile(plan[index]),
+      itemBuilder: (context, index) {
+        final item = plan[index];
+        return _tile(index, item, byOrder[item.incomingOrder]);
+      },
     );
   }
 
@@ -52,12 +65,27 @@ class PlanListView extends StatelessWidget {
     return 'From: ${item.originalName}$suffix';
   }
 
-  Widget _tile(DryRunItem item) {
+  /// Official tracking line restored from the old Zone 2A hook display:
+  /// incoming share position, raw modified sec, MediaStore ID, sniffed
+  /// format, animated flag. [DryRunItem] alone drops the last four fields.
+  static String detailsLabel(DryRunItem item, ResolvedMediaItem? resolved) {
+    if (resolved == null) return '#${item.incomingOrder}';
+    return [
+      '#${item.incomingOrder}',
+      'dateModifiedSec: ${resolved.dateModifiedSec}',
+      'id: ${resolved.mediaStoreId ?? 'unknown'}',
+      'format: ${resolved.realFormatHint ?? 'unknown'}',
+      'animated: ${resolved.isAnimated}',
+    ].join(' | ');
+  }
+
+  Widget _tile(int index, DryRunItem item, ResolvedMediaItem? resolved) {
     return ListTile(
-      title: Text(item.targetName),
+      title: Text('${index + 1}. ${item.targetName}'),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(detailsLabel(item, resolved)),
           Text(fromLabel(item)),
           Text('Original: ${formatTime(item.originalTimeSec)}'),
           Text('Assigned: ${formatTime(item.assignedTimeSec)}'),

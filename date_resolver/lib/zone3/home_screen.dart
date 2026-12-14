@@ -10,8 +10,7 @@ import 'home_plan_section.dart';
 import 'plan_builder.dart';
 import 'timeline_preset_controls.dart';
 
-/// Home: waiting state, share instructions, timeline presets, folder input.
-/// Runs the Zone 1 pipeline (no writes) to prove settings + folder flow.
+/// Home: presets, folder input, and plan preview. Zone 1 writes nothing.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -109,6 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => DryRunScreen(
           plan: _plan,
           settings: _settings,
+          resolvedItems: _items,
           targetFolderName: folder,
           bridge: _bridge,
         ),
@@ -128,8 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Date Resolver')),
-      // One scrollable page: with the keyboard open the folder field must be
-      // reachable by scrolling, not pushed off-screen (overflow) by a Column.
+      // One scrollable page keeps the folder field reachable with keyboard open.
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -158,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onReview: _reviewPlan,
                 plan: _plan,
                 settings: _settings,
+                resolvedItems: _items,
                 version: _planVersion,
               ),
             ],

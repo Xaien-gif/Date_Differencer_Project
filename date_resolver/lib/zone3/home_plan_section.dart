@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../zone1/media_item_model.dart';
+import 'bridge_models.dart';
 import 'plan_list.dart';
 
 /// Home bottom section: Review Dry Run button + animated plan preview.
@@ -11,6 +12,7 @@ class HomePlanSection extends StatelessWidget {
   final VoidCallback? onReview;
   final List<DryRunItem> plan;
   final TimelineSettings settings;
+  final List<ResolvedMediaItem> resolvedItems;
   final int version;
 
   const HomePlanSection({
@@ -19,6 +21,7 @@ class HomePlanSection extends StatelessWidget {
     required this.onReview,
     required this.plan,
     required this.settings,
+    this.resolvedItems = const [],
     required this.version,
   });
 
@@ -37,6 +40,7 @@ class HomePlanSection extends StatelessWidget {
           child: PlanListView(
             plan: plan,
             settings: settings,
+            resolvedItems: resolvedItems,
             shrinkWrap: true,
             key: ValueKey(version),
           ),

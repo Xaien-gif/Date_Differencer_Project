@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../zone1/media_item_model.dart';
 import 'audit_screen.dart';
 import 'bridge_client.dart';
@@ -13,6 +14,9 @@ import 'plan_list.dart';
 class DryRunScreen extends StatelessWidget {
   final List<DryRunItem> plan;
   final TimelineSettings settings;
+
+  /// Zone 2 resolved items for MediaStore ID / modified sec / format display.
+  final List<ResolvedMediaItem> resolvedItems;
   final String targetFolderName;
   final BridgeClient bridge;
 
@@ -20,18 +24,21 @@ class DryRunScreen extends StatelessWidget {
     super.key,
     required this.plan,
     required this.settings,
+    this.resolvedItems = const [],
     required this.targetFolderName,
     required this.bridge,
   });
 
   List<ExportItemRequest> _exportRequests() => plan
-      .map((item) => ExportItemRequest(
-            uriString: item.uriString,
-            originalName: item.originalName,
-            targetName: item.targetName,
-            assignedTimeSec: item.assignedTimeSec,
-          ))
-          .toList();
+      .map(
+        (item) => ExportItemRequest(
+          uriString: item.uriString,
+          originalName: item.originalName,
+          targetName: item.targetName,
+          assignedTimeSec: item.assignedTimeSec,
+        ),
+      )
+      .toList();
 
   Future<void> _approve(BuildContext context) async {
     final audited = await Navigator.of(context).push<bool>(
@@ -63,12 +70,18 @@ class DryRunScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
-            const Text('No files have been written yet. Originals are read-only.'),
+            const Text(
+              'No files have been written yet. Originals are read-only.',
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: plan.isEmpty
                   ? const Center(child: Text('No items to export.'))
-                  : PlanListView(plan: plan, settings: settings),
+                  : PlanListView(
+                      plan: plan,
+                      settings: settings,
+                      resolvedItems: resolvedItems,
+                    ),
             ),
             const SizedBox(height: 8),
             Row(

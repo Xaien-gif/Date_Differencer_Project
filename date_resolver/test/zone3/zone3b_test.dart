@@ -67,6 +67,23 @@ List<DryRunItem> _plan() => const [
   ),
 ];
 
+/// Deliberately reversed: PlanListView must join by incomingOrder, not position.
+List<ResolvedMediaItem> _resolvedItems() => [
+  _resolved(1, 'bad.png', 1794903957, 1000102199, 'PNG', true),
+  _resolved(0, 'a.png', 1796054643, 1000102232, 'WEBP', false),
+];
+
+ResolvedMediaItem _resolved(int o, String n, int m, int id, String f, bool a) =>
+    ResolvedMediaItem(
+      incomingOrder: o,
+      uriString: 'content://secret/${o + 1}',
+      originalName: n,
+      dateModifiedSec: m,
+      mediaStoreId: id,
+      realFormatHint: f,
+      isAnimated: a,
+    );
+
 void main() {
   testWidgets('Dry Run writes nothing; Approve exports once; Audit counts', (
     WidgetTester tester,
@@ -85,6 +102,7 @@ void main() {
                     builder: (_) => DryRunScreen(
                       plan: _plan(),
                       settings: const TimelineSettings(),
+                      resolvedItems: _resolvedItems(),
                       targetFolderName: 'DateResolver',
                       bridge: fake,
                     ),
@@ -98,12 +116,17 @@ void main() {
       ),
     );
 
-    // Open Dry Run: plan + badges shown, URIs hidden, ZERO exports.
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Dry Run Preview'), findsOneWidget);
-    expect(find.text('a.jpg'), findsOneWidget);
-    expect(find.text('bad.jpg'), findsOneWidget);
+    expect(find.text('1. a.jpg'), findsOneWidget);
+    expect(find.text('2. bad.jpg'), findsOneWidget);
+    const d0 =
+        '#0 | dateModifiedSec: 1796054643 | id: 1000102232 | format: WEBP | animated: false';
+    const d1 =
+        '#1 | dateModifiedSec: 1794903957 | id: 1000102199 | format: PNG | animated: true';
+    expect(find.text(d0), findsOneWidget);
+    expect(find.text(d1), findsOneWidget);
     expect(find.textContaining('+1s Step'), findsOneWidget);
     expect(find.textContaining('Collision Rename'), findsOneWidget);
     // `.png`-named WEBP bytes are labelled actual WEBP so `.png -> .jpg`
@@ -117,7 +140,6 @@ void main() {
     expect(find.textContaining('content://'), findsNothing);
     expect(fake.exportCalls, 0);
 
-    // Back/Edit: still zero exports.
     await tester.tap(find.text('Back / Edit'));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
@@ -139,7 +161,6 @@ void main() {
     // Owner asked for no Copy Log button on Audit.
     expect(find.text('Copy Log'), findsNothing);
 
-    // Done: back at host with true, and still exactly one export.
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
