@@ -104,8 +104,16 @@ class PlanCardSheet extends StatelessWidget {
             PlanRow('Share order', '${item.incomingOrder}'),
             PlanRow('Detected format', _hint(resolved)),
             PlanRow('Animated', '${resolved?.isAnimated ?? false}'),
-            PlanRow('Original file', item.originalName, valueMaxLines: 2),
-            PlanRow('Output file', item.targetName, valueMaxLines: 2),
+            PlanRow(
+              'Original file',
+              breakableFilename(item.originalName),
+              valueMaxLines: 2,
+            ),
+            PlanRow(
+              'Output file',
+              breakableFilename(item.targetName),
+              valueMaxLines: 2,
+            ),
             PlanRow('Warnings', warnings, valueMaxLines: 2),
             const SizedBox(height: 8),
             Text(

@@ -1,14 +1,12 @@
 import 'dart:math' as math;
 
-import 'plan_display_format.dart';
-
 /// Phase C display limiters (owner 2026-12-15, Zone 3 presentation only).
 ///
 /// Two independent display-only limits:
 /// - filename limit: max characters of the filename STEM shown (before
 ///   the extension) on preview cards (presets 5/7/10/15 + manual + Full).
-///   `null` = Full = the Phase A 24-char middle truncation. Never the
-///   real/exported name.
+///   `null` = Full = the complete, untruncated filename. Display only —
+///   never changes the real/exported name.
 /// - preview limit: max cards rendered on screen (presets 5/7/15/20 +
 ///   manual + Full). `null` = Full = every card. Never limits the plan,
 ///   processing, export, or audit — Approve always exports all files.
@@ -63,9 +61,10 @@ class DisplayLimits {
 /// `f48f0793abc.png` gives `f48f079...png`. The full extension is always
 /// kept intact (owner fix 2026-12-15: no more `f4...ng` chopping). Stems
 /// already within the limit show unchanged (no `...` added).
-/// `null`/non-positive limit = Full (Phase A default truncation).
+/// `null`/non-positive limit = Full: [name] is returned verbatim, so
+/// cards show the complete filename (wrapping is left to the widgets).
 String limitFilename(String name, int? limit) {
-  if (limit == null || limit <= 0) return middleTruncateFilename(name);
+  if (limit == null || limit <= 0) return name;
   final dot = name.lastIndexOf('.');
   final hasExt = dot > 0 && dot < name.length - 1;
   final stem = hasExt ? name.substring(0, dot) : name;

@@ -63,7 +63,7 @@ class _ControlsHarnessState extends State<_ControlsHarness> {
 void main() {
   test('limitFilename: full, presets, manual, short names', () {
     const long = 'abcdefghijklmnopqrst.png'; // 26 chars
-    expect(limitFilename(long, null).length, lessThanOrEqualTo(24));
+    expect(limitFilename(long, null), long); // Full = complete, untruncated
     expect(limitFilename('short.png', null), 'short.png');
     // Stem-only rule (owner fix 2026-12-15): limit counts stem chars,
     // full extension always kept intact.
@@ -148,15 +148,8 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final original = DateTime(
-      2026,
-      9,
-      30,
-      12,
-      59,
-      59,
-    ).millisecondsSinceEpoch ~/
-        1000;
+    final original =
+        DateTime(2026, 9, 30, 12, 59, 59).millisecondsSinceEpoch ~/ 1000;
     final item = DryRunItem(
       incomingOrder: 3,
       uriString: 'content://secret/x',

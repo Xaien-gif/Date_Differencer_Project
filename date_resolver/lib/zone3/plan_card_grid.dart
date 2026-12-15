@@ -2,86 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'plan_detail_row.dart';
 
-/// Time-comparison row on a preview card (owner redesign 2026-12-15):
-/// label on the left, value right-aligned on the right. The optional
-/// adjustment pill (e.g. `+6s`) sits beside the value and **wraps below
-/// it** when the line is too tight at 360dp, so a long timestamp is never
-/// ellipsized by the pill.
-class PlanTimeRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool bold;
-  final String? pillText;
-
-  const PlanTimeRow(
-    this.label,
-    this.value, {
-    super.key,
-    this.bold = false,
-    this.pillText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 118,
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey.shade700,
-                fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: bold ? FontWeight.w700 : FontWeight.normal,
-                  ),
-                ),
-                if (pillText != null)
-                  PlanPill(
-                    text: pillText!,
-                    bg: Colors.green.shade100,
-                    fg: Colors.green.shade900,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Two-column metadata grid at the bottom of a preview card (owner
-/// redesign 2026-12-15): left column = Date modified / Output file,
-/// right column = Source MediaStore ID / Share order. Each value sits
-/// under its small grey label so cards stay short and scannable.
+/// Bottom grid: left = Date modified / Output file, right = Source
+/// MediaStore ID / Share order at the right edge. Full mode caps the
+/// left column at the Date modified width (owner 2026-12-15) so Output
+/// file wraps aligned with its `AM` end, clear of the right column.
 class PlanCardGrid extends StatelessWidget {
-  final String dateModified;
-  final String outputFile;
-  final String mediaStoreId;
-  final String shareOrder;
+  final String dateModified, outputFile, mediaStoreId, shareOrder;
+
+  /// Full mode: Output file shows the complete name, wrapping multi-line.
+  final bool outputFileWraps;
 
   const PlanCardGrid({
     super.key,
@@ -89,44 +18,75 @@ class PlanCardGrid extends StatelessWidget {
     required this.outputFile,
     required this.mediaStoreId,
     required this.shareOrder,
+    this.outputFileWraps = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final left = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _GridCell(label: 'Date modified', value: dateModified),
-              const SizedBox(height: 10),
-              _GridCell(label: 'Output file', value: outputFile),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _GridCell(label: 'Source MediaStore ID', value: mediaStoreId),
-              const SizedBox(height: 10),
-              _GridCell(label: 'Share order', value: shareOrder),
-            ],
-          ),
+        _GridCell(label: 'Date modified', value: dateModified),
+        const SizedBox(height: 10),
+        _GridCell(
+          label: 'Output file',
+          value: outputFile,
+          wrapValue: outputFileWraps,
         ),
       ],
+    );
+    final right = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _GridCell(label: 'Source MediaStore ID', value: mediaStoreId),
+        const SizedBox(height: 10),
+        _GridCell(label: 'Share order', value: shareOrder),
+      ],
+    );
+    if (!outputFileWraps) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: left),
+          const SizedBox(width: 12),
+          right,
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, c) {
+        const valueStyle = TextStyle(fontSize: 12.5);
+        const labelStyle = TextStyle(fontSize: 11.5);
+        var cap = measureTextWidth(context, dateModified, valueStyle) + 2;
+        final rightW = [
+          measureTextWidth(context, 'Source MediaStore ID', labelStyle),
+          measureTextWidth(context, mediaStoreId, valueStyle),
+        ].reduce((a, b) => a > b ? a : b);
+        final room = c.maxWidth - rightW - 12;
+        if (cap > room) cap = room < 0 ? 0 : room;
+        if (cap < 120 && room > 120) cap = 120; // e.g. 'Unknown' date
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: cap, child: left),
+            const Spacer(),
+            right,
+          ],
+        );
+      },
     );
   }
 }
 
 class _GridCell extends StatelessWidget {
-  final String label;
-  final String value;
+  final String label, value;
+  final bool wrapValue;
 
-  const _GridCell({required this.label, required this.value});
+  const _GridCell({
+    required this.label,
+    required this.value,
+    this.wrapValue = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -142,8 +102,8 @@ class _GridCell extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: wrapValue ? null : 1,
+          overflow: wrapValue ? TextOverflow.visible : TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 12.5),
         ),
       ],

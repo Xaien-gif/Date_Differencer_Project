@@ -47,6 +47,23 @@ String middleTruncateFilename(String name) {
   return '${name.substring(0, head)}...${name.substring(name.length - tail)}';
 }
 
+/// Makes a long single-token [name] breakable mid-word by inserting an
+/// invisible zero-width space after every stem character (owner fix
+/// 2026-12-15): without break opportunities the paragraph breaker moves
+/// the whole token to line 2 when it fits there, leaving `#7 · FileName:`
+/// alone on line 1. With them the name starts right after the prefix and
+/// only the overflow tail wraps. The extension (`.jpg`/`.png`) carries NO
+/// break points, so it always moves to the next line whole — never split
+/// as `.jp` + `g`. Short names are returned unchanged.
+String breakableFilename(String name) {
+  if (name.length <= 16) return name;
+  final dot = name.lastIndexOf('.');
+  final hasExt = dot > 0 && dot < name.length - 1 && name.length - dot <= 5;
+  final stem = hasExt ? name.substring(0, dot) : name;
+  final ext = hasExt ? name.substring(dot) : '';
+  return '${stem.split('').join('\u200B')}$ext';
+}
+
 /// Timeline adjustment pill text, e.g. `+1s`, `+7s`, `+3m`, `-2s`.
 String formatAdjustment(int diffSec) {
   final sign = diffSec < 0 ? '-' : '+';

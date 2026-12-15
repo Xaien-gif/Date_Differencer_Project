@@ -8,25 +8,11 @@ import 'plan_card_grid.dart';
 import 'plan_card_sheet.dart';
 import 'plan_detail_row.dart';
 import 'plan_display_format.dart';
+import 'plan_time_row.dart';
 
-/// One Dry Run preview card (Phase A, refined 2026-12-14).
-///
-/// Numbering (owner-locked): big `#1` = final resolved position in the
-/// sorted plan; `incomingOrder` (share-list position) is shown small as
-/// "Share order". MediaStore ID is Android's official save-order ID and the
-/// same-second tie-breaker in Zone 1 sorting.
-///
-/// Layout (owner redesign 2026-12-15): `#1 · FileName: ...` (stem-limited
-/// by Phase C, extension intact) on its own full line; Detected pill left
-/// + warning badges right on line 2; divider; Original/Resolved time rows
-/// with right-aligned single-line dates (pill wraps below when tight);
-/// divider; two-column metadata grid (see `plan_card_grid.dart`). The
-/// "Tap any card..." hint lives once in the screen subtitle, not per card.
-/// The inspect sheet still names the real winning source honestly:
-/// `Source (MediaStore)`. Tapping the card opens that bottom sheet.
-///
-/// Phase C: accepts optional [filenameLimit] (stem presets 5/7/10/15 +
-/// manual + Full). Display only — never changes export.
+/// One Dry Run preview card (owner-locked numbering: big `#1` = final
+/// resolved position, "Share order" = incoming order). Original/Resolved
+/// rows flush right (owner 2026-12-15). Display only — never changes export.
 class PlanCard extends StatelessWidget {
   final int index;
   final DryRunItem item;
@@ -53,8 +39,7 @@ class PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final adjustment = item.assignedTimeSec - item.originalTimeSec;
-    // Drop `animated: false` noise: only real warning badges render, with
-    // WEBP→JPG already covered by the Detected pill above.
+    // WEBP→JPG already covered by the Detected pill; drop that badge.
     final badges = item.warningBadges
         .where((b) => b != WarningBadge.webpToJpg)
         .toList();
@@ -63,6 +48,15 @@ class PlanCard extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: Colors.purple.shade700,
     );
+    final origDate = formatReadableDate(item.originalTimeSec);
+    final resDate = formatReadableDate(item.assignedTimeSec);
+    final pill = adjustment != 0 ? formatAdjustment(adjustment) : null;
+    // Shared timestamp column = wider date (both dates start on one line).
+    double mw(String s, FontWeight w) =>
+        measureTextWidth(context, s, TextStyle(fontSize: 13, fontWeight: w));
+    final w0 = mw(origDate, FontWeight.normal);
+    final w1 = mw(resDate, FontWeight.w700);
+    final timestampWidth = (w0 > w1 ? w0 : w1) + 2;
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade300),
@@ -79,12 +73,10 @@ class PlanCard extends StatelessWidget {
             settings: settings,
           ),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Line 1 (owner redesign 2026-12-15): number + filename on
-                // their own full-width line so nothing crowds the name.
                 Text.rich(
                   TextSpan(
                     children: [
@@ -97,17 +89,18 @@ class PlanCard extends StatelessWidget {
                         style: TextStyle(color: Colors.grey),
                       ),
                       TextSpan(
-                        text: 'FileName: ${limitFilename(item.originalName, filenameLimit)}',
+                        text:
+                            'FileName: ${filenameLimit == null ? breakableFilename(item.originalName) : limitFilename(item.originalName, filenameLimit)}',
                       ),
                     ],
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: filenameLimit == null ? null : 1,
+                  overflow: filenameLimit == null
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14),
                 ),
                 const SizedBox(height: 7),
-                // Line 2: Detected pill left, warning badges right; the
-                // Wrap keeps them clean (wraps instead of overflowing).
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -128,16 +121,17 @@ class PlanCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 PlanTimeRow(
                   'Original time',
-                  formatReadableDate(item.originalTimeSec),
+                  origDate,
+                  pillSlotText: pill,
+                  timestampWidth: timestampWidth,
                 ),
                 const SizedBox(height: 6),
                 PlanTimeRow(
                   'Resolved time',
-                  formatReadableDate(item.assignedTimeSec),
+                  resDate,
                   bold: true,
-                  pillText: adjustment != 0
-                      ? formatAdjustment(adjustment)
-                      : null,
+                  pillText: pill,
+                  timestampWidth: timestampWidth,
                 ),
                 const SizedBox(height: 10),
                 const Divider(height: 1),
@@ -146,13 +140,12 @@ class PlanCard extends StatelessWidget {
                   dateModified: formatReadableDate(
                     resolved?.dateModifiedSec ?? item.originalTimeSec,
                   ),
-                  outputFile: limitFilename(
-                    item.targetName,
-                    filenameLimit,
-                  ),
-                  mediaStoreId:
-                      resolved?.mediaStoreId?.toString() ?? 'unknown',
+                  outputFile: filenameLimit == null
+                      ? breakableFilename(item.targetName)
+                      : limitFilename(item.targetName, filenameLimit),
+                  mediaStoreId: resolved?.mediaStoreId?.toString() ?? 'unknown',
                   shareOrder: '${item.incomingOrder}',
+                  outputFileWraps: filenameLimit == null,
                 ),
               ],
             ),

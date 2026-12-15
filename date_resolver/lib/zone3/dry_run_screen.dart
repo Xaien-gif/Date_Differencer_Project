@@ -89,13 +89,30 @@ class DryRunScreen extends StatelessWidget {
                         // fields" — replaces the per-card footer hint.
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            previewHintText(
-                              plan.length,
-                              displayLimits.previewLimit,
-                            ),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: Colors.grey.shade600),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.touch_app_outlined,
+                                size: 15,
+                                color: Colors.grey.shade800,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  previewHintText(
+                                    plan.length,
+                                    displayLimits.previewLimit,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: Colors.grey.shade800,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         Expanded(
