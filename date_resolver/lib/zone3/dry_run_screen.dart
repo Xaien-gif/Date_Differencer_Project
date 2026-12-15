@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../zone1/export_format.dart';
 import '../zone1/media_item_model.dart';
 import 'audit_screen.dart';
 import 'bridge_client.dart';
 import 'bridge_models.dart';
 import 'display_limits.dart';
+import 'export_format_selector.dart';
 import 'plan_list.dart';
 
 /// Dry-run preview (Chat 5 Approve gate).
@@ -25,6 +27,10 @@ class DryRunScreen extends StatelessWidget {
   /// V2.2 GPS copy switch from Home (default OFF = strip GPS, V1 behaviour).
   final bool preserveGps;
 
+  /// V2.3 format/quality from Home (read-only here; change via Back/Edit).
+  final ExportFormat exportFormat;
+  final int jpgQuality;
+
   const DryRunScreen({
     super.key,
     required this.plan,
@@ -34,19 +40,16 @@ class DryRunScreen extends StatelessWidget {
     required this.bridge,
     this.displayLimits = const DisplayLimits(),
     this.preserveGps = false,
+    this.exportFormat = ExportFormat.jpg,
+    this.jpgQuality = 90,
   });
 
-  List<ExportItemRequest> _exportRequests() => plan
-      .map(
-        (item) => ExportItemRequest(
-          uriString: item.uriString,
-          originalName: item.originalName,
-          targetName: item.targetName,
-          assignedTimeSec: item.assignedTimeSec,
-          preserveGps: preserveGps,
-        ),
-      )
-      .toList();
+  List<ExportItemRequest> _exportRequests() => exportRequestsFor(
+        plan,
+        preserveGps: preserveGps,
+        exportFormat: exportFormat,
+        jpgQuality: jpgQuality,
+      );
 
   Future<void> _approve(BuildContext context) async {
     final audited = await Navigator.of(context).push<bool>(
@@ -82,6 +85,10 @@ class DryRunScreen extends StatelessWidget {
             const SizedBox(height: 4),
             const Text(
               'No files have been written yet. Originals are read-only.',
+            ),
+            Text(
+              exportSummaryText(exportFormat, jpgQuality, hasJpgOriginal: batchHasJpgOriginal(resolvedItems)),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 8),
             Expanded(

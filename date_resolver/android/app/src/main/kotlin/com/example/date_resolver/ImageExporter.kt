@@ -3,13 +3,11 @@ package com.example.date_resolver
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
-import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.io.IOException
 
 data class ExportFileLog(
@@ -64,6 +62,8 @@ object ImageExporter {
         val originalName = item["originalName"] as? String ?: targetName
         val assignedSec = (item["assignedTimeSec"] as? Number)?.toLong() ?: 0L
         val preserveGps = (item["preserveGps"] as? Boolean) ?: false
+        val requestedFormat = item["exportFormat"] as? String
+        val jpgQuality = ((item["jpgQuality"] as? Number)?.toInt() ?: 90).coerceIn(1, 100)
 
         if (uriStr.isBlank() || assignedSec <= 0L) {
             return ExportFileLog(originalName, targetName, "failed", "ERR_BAD_INPUT", "Missing URI or time")
@@ -75,33 +75,29 @@ object ImageExporter {
             return ExportFileLog(originalName, targetName, "failed", "ERR_PERMISSION_DENIED", "Cannot read original file")
         }
 
-        val bitmap = ImageDecodeHelper.decodeSafely(context, sourceUri)
-            ?: return ExportFileLog(
-                originalName,
-                targetName,
-                "failed",
-                "ERR_DECODE_FAILED",
-                ImageDecodeHelper.lastError ?: "Failed to decode image bytes",
-            )
+        val sniffed = ImageHeaderSniffer.sniff(resolver, sourceUri)
+        val effective = ExportFormatHelper.resolve(requestedFormat, sniffed.realFormatHint, sniffed.isAnimated, targetName)
 
         val tempFile = File(context.cacheDir, "tmp_${System.currentTimeMillis()}_$targetName")
-        try {
-            FileOutputStream(tempFile).use { out ->
-                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)) {
-                    return ExportFileLog(originalName, targetName, "failed", "ERR_COMPRESS_FAILED", "JPEG compress failed")
-                }
-            }
-        } finally {
-            bitmap.recycle()
+        val outcome = ExportFormatHelper.writeToTemp(context, resolver, sourceUri, effective, jpgQuality, tempFile)
+        if (!outcome.ok) {
+            tempFile.delete()
+            return ExportFileLog(originalName, targetName, "failed", outcome.errorCode, outcome.reason)
         }
 
-        if (!ExifWriter.writeAndVerify(tempFile, assignedSec)) {
+        // EXIF strict only for JPG; best-effort PNG/WEBP, skipped for
+        // animated byte-copies (bytes stay exact; dates via MediaStore).
+        if (effective.tryExif && !ExifWriter.writeAndVerify(tempFile, assignedSec) && effective.strictExif) {
             tempFile.delete()
             return ExportFileLog(originalName, targetName, "failed", "ERR_EXIF_FAILED", "EXIF write or verify failed")
         }
 
-        val gpsWarning = GpsExifHelper.copyGpsIfNeeded(resolver, sourceUri, tempFile, preserveGps)
-        return publishToMediaStore(context, folderName, tempFile, originalName, targetName, assignedSec, gpsWarning)
+        if (effective.byteCopy && !preserveGps && effective.tryExif) {
+            ExportFormatHelper.stripGpsBestEffort(tempFile)
+        }
+        // Byte-copies already carry source GPS; only encoded outputs need a copy.
+        val gpsWarning = if (effective.byteCopy) null else GpsExifHelper.copyGpsIfNeeded(resolver, sourceUri, tempFile, preserveGps)
+        return publishToMediaStore(context, folderName, tempFile, originalName, targetName, assignedSec, gpsWarning, effective.mimeType, effective.strictExif)
     }
 
     private fun publishToMediaStore(
@@ -112,11 +108,13 @@ object ImageExporter {
         targetName: String,
         timeSec: Long,
         gpsWarning: String?,
+        mimeType: String,
+        strictExif: Boolean,
     ): ExportFileLog {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, targetName)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.MIME_TYPE, mimeType)
             put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$folder/")
             put(MediaStore.Images.Media.IS_PENDING, 1)
             put(MediaStore.Images.Media.DATE_TAKEN, timeSec * 1000L)
@@ -137,8 +135,10 @@ object ImageExporter {
                 throw IOException("Write to MediaStore produced 0 bytes")
             }
 
+            // Strict EXIF read-back only for JPG; other formats may drop
+            // EXIF legitimately (dates carried by MediaStore + file time).
             val exifVerified = ExifWriter.verifyUri(resolver, newUri, timeSec)
-            if (!exifVerified) {
+            if (strictExif && !exifVerified) {
                 throw IOException("EXIF verification failed after write")
             }
 

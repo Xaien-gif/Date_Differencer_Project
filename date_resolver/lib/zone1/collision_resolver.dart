@@ -1,6 +1,7 @@
+import 'export_format.dart';
 import 'media_item_model.dart';
 
-/// Resolves post-conversion `.jpg` target filenames and avoids duplicates.
+/// Resolves target filenames for the chosen export format and avoids duplicates.
 class CollisionResolver {
   const CollisionResolver._();
 
@@ -13,23 +14,38 @@ class CollisionResolver {
     return '$stem$_jpgExtension';
   }
 
-  /// Assigns unique case-insensitive `.jpg` target names across [items].
-  static List<DryRunItem> resolve(List<DryRunItem> items) {
+  /// Base target name of [item] for [format]: stem of the original name plus
+  /// the resolved extension (sniffed format wins in keep-original mode).
+  static String toBaseName(DryRunItem item, ExportFormat format) {
+    final ext = targetExtension(
+      format: format,
+      realFormatHint: item.realFormatHint,
+      originalName: item.originalName,
+    );
+    return '${_extractStem(item.originalName)}$ext';
+  }
+
+  /// Assigns unique case-insensitive target names across [items].
+  static List<DryRunItem> resolve(
+    List<DryRunItem> items, {
+    ExportFormat exportFormat = ExportFormat.jpg,
+  }) {
     if (items.isEmpty) return const [];
 
     final usedLowerNames = <String>{};
     final resolved = <DryRunItem>[];
 
     for (final item in items) {
-      final baseName = toJpgBaseName(item.originalName);
-      final stem = baseName.substring(0, baseName.length - _jpgExtension.length);
+      final baseName = toBaseName(item, exportFormat);
+      final ext = baseName.substring(baseName.lastIndexOf('.'));
+      final stem = baseName.substring(0, baseName.length - ext.length);
 
       var candidate = baseName;
       var wasRenamed = false;
       var suffix = 1;
 
       while (usedLowerNames.contains(candidate.toLowerCase())) {
-        candidate = '${stem}_$suffix$_jpgExtension';
+        candidate = '${stem}_$suffix$ext';
         wasRenamed = true;
         suffix++;
       }

@@ -64,6 +64,25 @@ String breakableFilename(String name) {
   return '${stem.split('').join('\u200B')}$ext';
 }
 
+/// Detected→Output pill text (V2.3). Output format comes from the
+/// plan's [targetName] extension — Zone 1 already resolved it from the
+/// chosen export format — so the pill is correct for JPG, PNG, and
+/// Keep Original alike. No hint reads `Output: X`; same-format reads
+/// `Format: X`; changed reads `Detected: X → Output: Y`.
+String detectedOutputLabel({
+  required String? realFormatHint,
+  required String targetName,
+}) {
+  final hint = realFormatHint?.trim().toUpperCase() ?? '';
+  final dot = targetName.lastIndexOf('.');
+  final ext = dot > 0 && dot < targetName.length - 1
+      ? targetName.substring(dot + 1).trim().toUpperCase()
+      : '';
+  final output = ext == 'JPEG' ? 'JPG' : ext.isEmpty ? 'JPG' : ext;
+  if (hint.isEmpty) return 'Output: $output';
+  return hint == output ? 'Format: $hint' : 'Detected: $hint → Output: $output';
+}
+
 /// Timeline adjustment pill text, e.g. `+1s`, `+7s`, `+3m`, `-2s`.
 String formatAdjustment(int diffSec) {
   final sign = diffSec < 0 ? '-' : '+';

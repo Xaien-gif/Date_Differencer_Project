@@ -1,6 +1,9 @@
 // Typed data contracts for the Zone 2 <-> Zone 3 MethodChannel bridge.
 // These mirror the fixed shapes in ARCHITECTURE.md section 3.
 
+import '../zone1/export_format.dart';
+import '../zone1/media_item_model.dart';
+
 /// Resolved media item returned by Zone 2's `getPendingSharedItems`.
 class ResolvedMediaItem {
   final int incomingOrder;
@@ -43,12 +46,21 @@ class ExportItemRequest {
   /// Defaults to false (V1 privacy default: GPS stripped).
   final bool preserveGps;
 
+  /// V2.3: target encoding sent to Zone 2. Defaults to JPG (V1 behaviour);
+  /// a missing/unknown wire value in Kotlin also means JPG.
+  final ExportFormat exportFormat;
+
+  /// V2.3: JPG quality 1-100 (default 90). Ignored for lossless outputs.
+  final int jpgQuality;
+
   const ExportItemRequest({
     required this.uriString,
     required this.originalName,
     required this.targetName,
     required this.assignedTimeSec,
     this.preserveGps = false,
+    this.exportFormat = ExportFormat.jpg,
+    this.jpgQuality = 90,
   });
 
   Map<String, Object?> toMap() => {
@@ -57,8 +69,31 @@ class ExportItemRequest {
     'targetName': targetName,
     'assignedTimeSec': assignedTimeSec,
     'preserveGps': preserveGps,
+    'exportFormat': exportFormat.wireName,
+    'jpgQuality': jpgQuality.clamp(1, 100),
   };
 }
+
+/// Stamps the Home format/quality/GPS choices onto every plan item.
+/// Pure mapping — Dry Run stays a thin Approve gate.
+List<ExportItemRequest> exportRequestsFor(
+  List<DryRunItem> plan, {
+  bool preserveGps = false,
+  ExportFormat exportFormat = ExportFormat.jpg,
+  int jpgQuality = 90,
+}) => plan
+    .map(
+      (item) => ExportItemRequest(
+        uriString: item.uriString,
+        originalName: item.originalName,
+        targetName: item.targetName,
+        assignedTimeSec: item.assignedTimeSec,
+        preserveGps: preserveGps,
+        exportFormat: exportFormat,
+        jpgQuality: jpgQuality,
+      ),
+    )
+    .toList();
 
 /// Per-file audit entry returned by Zone 2's `exportItems`.
 class ExportFileLog {

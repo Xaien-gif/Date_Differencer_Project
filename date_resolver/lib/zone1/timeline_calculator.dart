@@ -1,3 +1,4 @@
+import 'export_format.dart';
 import 'media_item_model.dart';
 
 /// Pure timeline math engine implementing the Zone 1 reconstruction formula.
@@ -10,6 +11,7 @@ class TimelineCalculator {
     List<MediaItemInput> sortedItems, {
     TimelineSettings settings = const TimelineSettings(),
     int? fallbackAnchorSec,
+    ExportFormat exportFormat = ExportFormat.jpg,
   }) {
     if (sortedItems.isEmpty) return const [];
 
@@ -23,7 +25,7 @@ class TimelineCalculator {
     for (var i = 0; i < sortedItems.length; i++) {
       final item = sortedItems[i];
       final currentOriginalTime = item.dateModifiedSec;
-      final badges = _baseFormatBadges(item);
+      final badges = _baseFormatBadges(item, exportFormat);
 
       if (currentOriginalTime <= 0) {
         badges.add(WarningBadge.missingDateFallback);
@@ -56,6 +58,7 @@ class TimelineCalculator {
           originalTimeSec: currentOriginalTime,
           assignedTimeSec: assignedTime,
           warningBadges: List.unmodifiable(badges),
+          realFormatHint: item.realFormatHint,
         ),
       );
     }
@@ -92,12 +95,26 @@ class TimelineCalculator {
     return currentOriginalTime <= 0 ? anchorSec : currentOriginalTime;
   }
 
-  static List<WarningBadge> _baseFormatBadges(MediaItemInput item) {
+  static List<WarningBadge> _baseFormatBadges(
+    MediaItemInput item,
+    ExportFormat exportFormat,
+  ) {
     final badges = <WarningBadge>[];
     if (item.realFormatHint?.trim().toUpperCase() == 'WEBP') {
-      badges.add(WarningBadge.webpToJpg);
+      // Conversion badges only when the format actually changes; keeping
+      // WEBP warns honestly that platforms may drop its EXIF metadata.
+      switch (exportFormat) {
+        case ExportFormat.jpg:
+          badges.add(WarningBadge.webpToJpg);
+        case ExportFormat.png:
+          badges.add(WarningBadge.webpToPng);
+        case ExportFormat.keepOriginal:
+          badges.add(WarningBadge.webpExifWarning);
+      }
     }
-    if (item.isAnimated) {
+    // Keep-original preserves source bytes (Zone 2 byte-copy fallback), so
+    // no first-frame loss is expected there.
+    if (item.isAnimated && exportFormat != ExportFormat.keepOriginal) {
       badges.add(WarningBadge.animatedFirstFrame);
     }
     return badges;

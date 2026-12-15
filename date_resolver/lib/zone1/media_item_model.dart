@@ -4,6 +4,8 @@ enum WarningBadge {
   batchGap,
   collisionRename,
   webpToJpg,
+  webpToPng,
+  webpExifWarning,
   animatedFirstFrame,
   selfHealedBatch,
   missingDateFallback;
@@ -19,6 +21,10 @@ enum WarningBadge {
         return 'Collision Rename';
       case WarningBadge.webpToJpg:
         return 'WEBP → JPG';
+      case WarningBadge.webpToPng:
+        return 'WEBP → PNG';
+      case WarningBadge.webpExifWarning:
+        return 'WEBP EXIF Warning';
       case WarningBadge.animatedFirstFrame:
         return 'Animated First-Frame';
       case WarningBadge.selfHealedBatch:
@@ -83,6 +89,7 @@ class DryRunItem {
   final int originalTimeSec;
   final int assignedTimeSec;
   final List<WarningBadge> warningBadges;
+  final String? realFormatHint;
 
   const DryRunItem({
     required this.incomingOrder,
@@ -92,12 +99,14 @@ class DryRunItem {
     required this.originalTimeSec,
     required this.assignedTimeSec,
     this.warningBadges = const [],
+    this.realFormatHint,
   });
 
   DryRunItem copyWith({
     String? targetName,
     int? assignedTimeSec,
     List<WarningBadge>? warningBadges,
+    String? realFormatHint,
   }) {
     return DryRunItem(
       incomingOrder: incomingOrder,
@@ -107,6 +116,7 @@ class DryRunItem {
       originalTimeSec: originalTimeSec,
       assignedTimeSec: assignedTimeSec ?? this.assignedTimeSec,
       warningBadges: List.unmodifiable(warningBadges ?? this.warningBadges),
+      realFormatHint: realFormatHint ?? this.realFormatHint,
     );
   }
 }

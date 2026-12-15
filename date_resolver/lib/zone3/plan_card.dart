@@ -29,19 +29,23 @@ class PlanCard extends StatelessWidget {
     this.filenameLimit,
   });
 
-  /// Sniffed source format pill. Output is always JPG in V1. The
-  /// `webpToJpg` warning badge is not repeated as a chip (pill shows it).
-  static String _detectedLabel(ResolvedMediaItem? resolved) {
-    final hint = resolved?.realFormatHint?.trim().toUpperCase() ?? '';
-    return hint.isEmpty ? 'Output: JPG' : 'Detected: $hint → Output: JPG';
+  /// Sniffed→output format pill (V2.3: any export format). Conversion
+  /// badges are not repeated as chips (pill shows them); the WEBP EXIF
+  /// warning badge stays visible.
+  static String _detectedLabel(DryRunItem item, ResolvedMediaItem? resolved) {
+    return detectedOutputLabel(
+      realFormatHint: item.realFormatHint ?? resolved?.realFormatHint,
+      targetName: item.targetName,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final adjustment = item.assignedTimeSec - item.originalTimeSec;
-    // WEBP→JPG already covered by the Detected pill; drop that badge.
+    // Conversion already covered by the Detected pill; drop those
+    // badges. The WEBP EXIF warning is NOT covered by the pill — shown.
     final badges = item.warningBadges
-        .where((b) => b != WarningBadge.webpToJpg)
+        .where((b) => b != WarningBadge.webpToJpg && b != WarningBadge.webpToPng)
         .toList();
     final bigNumberStyle = TextStyle(
       fontSize: 15,
@@ -108,7 +112,7 @@ class PlanCard extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     PlanPill(
-                      text: _detectedLabel(resolved),
+                      text: _detectedLabel(item, resolved),
                       bg: Colors.purple.shade100,
                       fg: Colors.purple.shade900,
                     ),
