@@ -10,6 +10,7 @@ import 'dry_run_screen.dart';
 import 'folder_input.dart';
 import 'home_plan_section.dart';
 import 'plan_builder.dart';
+import 'preserve_gps_toggle.dart';
 import 'timeline_preset_controls.dart';
 
 /// Home: presets, folder input, and plan preview. Zone 1 writes nothing.
@@ -34,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _planVersion = 0;
   List<String> _recentFolders = const ['DateResolver'];
   DisplayLimits _displayLimits = const DisplayLimits();
+  bool _preserveGps = false;
 
   @override
   void initState() {
@@ -68,7 +70,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _plan = buildPlan(_items, _settings);
     _planVersion++;
   }
-
   void _applySetting(void Function() change) {
     setState(() {
       change();
@@ -80,12 +81,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _addRecentFolder(String name) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) return;
-    setState(() => _recentFolders = [
-      trimmed,
-      ..._recentFolders.where((f) => f != trimmed),
-    ].take(5).toList());
+    final next = nextRecentFolders(_recentFolders, name);
+    if (!identical(next, _recentFolders)) setState(() => _recentFolders = next);
   }
   TimelineSettings get _settings => TimelineSettings(
     stepOffsetSec: _stepSec,
@@ -106,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
           resolvedItems: _items,
           targetFolderName: folder,
           bridge: _bridge,
-          displayLimits: _displayLimits,
+          displayLimits: _displayLimits, preserveGps: _preserveGps,
         ),
       ),
     );
@@ -140,6 +137,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPause: (v) => _applySetting(() => _pauseSec = v),
                 onGap: (v) => _applySetting(() => _gapSec = v),
               ),
+              PreserveGpsToggle(
+                value: _preserveGps,
+                onChanged: (v) => setState(() => _preserveGps = v)),
               const SizedBox(height: 8),
               FolderInput(
                 controller: _folderController,

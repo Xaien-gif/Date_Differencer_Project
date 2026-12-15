@@ -7,6 +7,9 @@ class PresetSelector extends StatelessWidget {
   final int selected;
   final String Function(int) formatter;
   final ValueChanged<int> onSelected;
+  final String? customLabel;
+  final bool customSelected;
+  final VoidCallback? onCustomTap;
 
   const PresetSelector({
     super.key,
@@ -15,6 +18,9 @@ class PresetSelector extends StatelessWidget {
     required this.selected,
     required this.formatter,
     required this.onSelected,
+    this.customLabel,
+    this.customSelected = false,
+    this.onCustomTap,
   });
 
   @override
@@ -29,13 +35,22 @@ class PresetSelector extends StatelessWidget {
             child: Wrap(
               spacing: 8,
               runSpacing: 4,
-              children: presets.map((v) {
-                return ChoiceChip(
-                  label: Text(formatter(v)),
-                  selected: v == selected,
-                  onSelected: (_) => onSelected(v),
-                );
-              }).toList(),
+              children: [
+                ...presets.map((v) {
+                  return ChoiceChip(
+                    label: Text(formatter(v)),
+                    selected: v == selected,
+                    onSelected: (_) => onSelected(v),
+                  );
+                }),
+                if (onCustomTap != null)
+                  ChoiceChip(
+                    key: ValueKey('preset-custom-$label'),
+                    label: Text(customLabel ?? 'Custom'),
+                    selected: customSelected,
+                    onSelected: (_) => onCustomTap!(),
+                  ),
+              ],
             ),
           ),
         ],

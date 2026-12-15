@@ -39,19 +39,25 @@ class ExportItemRequest {
   final String targetName;
   final int assignedTimeSec;
 
+  /// V2.2: when true, Zone 2 copies any GPS EXIF present on the source.
+  /// Defaults to false (V1 privacy default: GPS stripped).
+  final bool preserveGps;
+
   const ExportItemRequest({
     required this.uriString,
     required this.originalName,
     required this.targetName,
     required this.assignedTimeSec,
+    this.preserveGps = false,
   });
 
-  Map<String, dynamic> toMap() => {
-        'uriString': uriString,
-        'originalName': originalName,
-        'targetName': targetName,
-        'assignedTimeSec': assignedTimeSec,
-      };
+  Map<String, Object?> toMap() => {
+    'uriString': uriString,
+    'originalName': originalName,
+    'targetName': targetName,
+    'assignedTimeSec': assignedTimeSec,
+    'preserveGps': preserveGps,
+  };
 }
 
 /// Per-file audit entry returned by Zone 2's `exportItems`.

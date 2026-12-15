@@ -1,5 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Pure recent-folders update: newest first, de-duplicated, capped at 5.
+/// Returns [current] unchanged when [name] is blank after trimming.
+List<String> nextRecentFolders(List<String> current, String name) {
+  final trimmed = name.trim();
+  if (trimmed.isEmpty) return current;
+  return [
+    trimmed,
+    ...current.where((f) => f != trimmed),
+  ].take(5).toList();
+}
+
 /// Export folder text field (inside Pictures/) plus recent-folder chips.
 class FolderInput extends StatelessWidget {
   final TextEditingController controller;

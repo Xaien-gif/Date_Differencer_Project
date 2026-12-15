@@ -63,6 +63,7 @@ object ImageExporter {
         val targetName = item["targetName"] as? String ?: "export.jpg"
         val originalName = item["originalName"] as? String ?: targetName
         val assignedSec = (item["assignedTimeSec"] as? Number)?.toLong() ?: 0L
+        val preserveGps = (item["preserveGps"] as? Boolean) ?: false
 
         if (uriStr.isBlank() || assignedSec <= 0L) {
             return ExportFileLog(originalName, targetName, "failed", "ERR_BAD_INPUT", "Missing URI or time")
@@ -99,7 +100,8 @@ object ImageExporter {
             return ExportFileLog(originalName, targetName, "failed", "ERR_EXIF_FAILED", "EXIF write or verify failed")
         }
 
-        return publishToMediaStore(context, folderName, tempFile, originalName, targetName, assignedSec)
+        val gpsWarning = GpsExifHelper.copyGpsIfNeeded(resolver, sourceUri, tempFile, preserveGps)
+        return publishToMediaStore(context, folderName, tempFile, originalName, targetName, assignedSec, gpsWarning)
     }
 
     private fun publishToMediaStore(
@@ -109,6 +111,7 @@ object ImageExporter {
         origName: String,
         targetName: String,
         timeSec: Long,
+        gpsWarning: String?,
     ): ExportFileLog {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
@@ -142,8 +145,11 @@ object ImageExporter {
             val publishValues = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
             resolver.update(newUri, publishValues, null, null)
             val mtimeIssue = ExifWriter.applyAndVerifyFileTime(context, resolver, newUri, folder, targetName, timeSec)
-            return if (mtimeIssue == null) ExportFileLog(origName, targetName, "success", null, null)
-            else ExportFileLog(origName, targetName, "warning", "WARN_FILE_TIME_FAILED", mtimeIssue)
+            return when {
+                mtimeIssue != null -> ExportFileLog(origName, targetName, "warning", "WARN_FILE_TIME_FAILED", listOfNotNull(mtimeIssue, gpsWarning).joinToString("; "))
+                gpsWarning != null -> ExportFileLog(origName, targetName, "warning", "WARN_GPS_FAILED", gpsWarning)
+                else -> ExportFileLog(origName, targetName, "success", null, null)
+            }
         } catch (e: Exception) {
             newUri?.let { try { resolver.delete(it, null, null) } catch (_: Exception) {} }
             return ExportFileLog(origName, targetName, "failed", "ERR_EXPORT_FAILED", e.message ?: "Export error")

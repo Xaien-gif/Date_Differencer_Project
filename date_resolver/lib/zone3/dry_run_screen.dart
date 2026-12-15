@@ -22,6 +22,9 @@ class DryRunScreen extends StatelessWidget {
   final BridgeClient bridge;
   final DisplayLimits displayLimits;
 
+  /// V2.2 GPS copy switch from Home (default OFF = strip GPS, V1 behaviour).
+  final bool preserveGps;
+
   const DryRunScreen({
     super.key,
     required this.plan,
@@ -30,6 +33,7 @@ class DryRunScreen extends StatelessWidget {
     required this.targetFolderName,
     required this.bridge,
     this.displayLimits = const DisplayLimits(),
+    this.preserveGps = false,
   });
 
   List<ExportItemRequest> _exportRequests() => plan
@@ -39,6 +43,7 @@ class DryRunScreen extends StatelessWidget {
           originalName: item.originalName,
           targetName: item.targetName,
           assignedTimeSec: item.assignedTimeSec,
+          preserveGps: preserveGps,
         ),
       )
       .toList();

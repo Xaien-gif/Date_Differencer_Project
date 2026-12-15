@@ -34,3 +34,4 @@ Follow these **7 Project Rules** strictly. Write explanations in plain English.
 - `RuleBook Folder/ARCHITECTURE.md` — Module map, exact timeline formula, and zone contracts (read when wiring or starting a zone).
 - `RuleBook Folder/DECISIONS.md` — Permanent locked scope and edge-case rules (check before proposing changes).
 - `RuleBook Folder/ROADMAP.md` — 6-chat V1 plan and V2 upgrade list.
+- **STRICT RULE:** DO NOT read `RuleBook Folder/HISTORY_V1.md` during session intake. It is an archive file only. Never inspect it unless the owner gives explicit permission.
