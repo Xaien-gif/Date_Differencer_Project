@@ -26,3 +26,7 @@
 - **Preserve GPS Toggle:** Optional switch to copy GPS coordinates when present.
 - **Full Folder Browser:** Android SAF (`ACTION_OPEN_DOCUMENT_TREE`) picker to browse anywhere outside `Pictures/`.
 - **Custom Numeric Inputs & Crash Recovery:** User-typed custom timers and saving Dry Run/Audit state across OS process death.
+
+## Future Backlog (Post-V2.2 / V3)
+- **Use EXIF DateTimeOriginal When Available:** Optional date anchor — use the source image's EXIF `DateTimeOriginal` when present. *(Recorded for later, post-V2.2/V3.)*
+- **Preserve Camera Metadata Toggle:** Optional "Preserve Camera Metadata (Make/Model/ISO/Lens)" toggle. *(Recorded for later, post-V2.2/V3.)*

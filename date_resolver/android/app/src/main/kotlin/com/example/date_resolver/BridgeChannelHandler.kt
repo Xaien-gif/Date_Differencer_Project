@@ -18,6 +18,7 @@ class BridgeChannelHandler(
     companion object {
         const val CHANNEL_NAME = "com.example.date_resolver/bridge"
         private const val ERR_RESOLVE_FAILED = "ERR_RESOLVE_FAILED"
+        private const val ERR_DECODE_FAILED = "ERR_DECODE_FAILED"
         private const val ERR_EXPORT_FAILED = "ERR_EXPORT_FAILED"
         private const val ERR_INVALID_ARGS = "ERR_INVALID_ARGS"
     }
@@ -90,6 +91,12 @@ class BridgeChannelHandler(
             try {
                 val resolved = MediaStoreResolver.resolveAll(appContext, snapshot)
                 mainHandler.post { if (!disposed) result.success(resolved) }
+            } catch (oom: OutOfMemoryError) {
+                mainHandler.post {
+                    if (!disposed) {
+                        result.error(ERR_RESOLVE_FAILED, "Out of memory while resolving shared items", null)
+                    }
+                }
             } catch (_: Exception) {
                 mainHandler.post {
                     if (!disposed) {
@@ -126,6 +133,14 @@ class BridgeChannelHandler(
                     }
                 }
                 mainHandler.post { if (!disposed) result.success(exportResult) }
+            } catch (oom: OutOfMemoryError) {
+                // Per-file decode OOMs are caught in ImageDecodeHelper; this guard
+                // ensures any other OOM still replies instead of hanging the channel.
+                mainHandler.post {
+                    if (!disposed) {
+                        result.error(ERR_DECODE_FAILED, "Out of memory while exporting", null)
+                    }
+                }
             } catch (e: Exception) {
                 mainHandler.post {
                     if (!disposed) {

@@ -55,6 +55,10 @@ object ImageDecodeHelper {
                         }
                     }
                     return drawableToBitmap(drawable)
+                } catch (oom: OutOfMemoryError) {
+                    lastError = "Out of memory while decoding image"
+                    Log.e(TAG, "decodeSafely out of memory", oom)
+                    return null
                 } catch (e: Exception) {
                     Log.w(TAG, "ImageDecoder on file failed: ${e.message}")
                 }
@@ -71,6 +75,10 @@ object ImageDecodeHelper {
             if (bmp != null) return bmp
 
             lastError = "Decoders could not parse file bytes"
+            return null
+        } catch (oom: OutOfMemoryError) {
+            lastError = "Out of memory while decoding image"
+            Log.e(TAG, "decodeSafely out of memory", oom)
             return null
         } catch (e: Exception) {
             lastError = e.message ?: "Decode exception"
@@ -102,7 +110,7 @@ object ImageDecodeHelper {
         if (height > maxDim || width > maxDim) {
             val halfHeight = height / 2
             val halfWidth = width / 2
-            while ((halfHeight / inSampleSize) >= maxDim && (halfWidth / inSampleSize) >= maxDim) {
+            while ((halfHeight / inSampleSize) >= maxDim || (halfWidth / inSampleSize) >= maxDim) {
                 inSampleSize *= 2
             }
         }

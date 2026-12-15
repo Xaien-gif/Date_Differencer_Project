@@ -22,6 +22,11 @@ Follow these **7 Project Rules** strictly. Write explanations in plain English.
 - **Memory & Battery Guard:** Process one image at a time, recycle bitmaps immediately, downsample oversized images to prevent `OutOfMemoryError`, and show active foreground progress so XOS 13 does not kill jobs silently.
 - **No Fake Results:** Never claim a feature works until its matching test runs and passes. If two documents disagree, STOP and ask the owner before coding.
 
+## Commit Naming (V2 Onward Only)
+- **V2 onward only** — all old V1 commit messages stay untouched exactly as-is; never rename or rewrite them.
+- Use a clean, consistent, readable format for every V2+ commit: `V2.x (<Short Topic>): <clear plain-English summary>`
+- Examples: `V2.0 (Safety): tighten EXIF verification and OOM guard` · `V2.2 (GPS & Timers): add Preserve GPS toggle and custom timers`
+
 ## File Map (Where Truth Lives)
 *(Note: The 4 rulebook files below live inside `RuleBook Folder/`.)*
 - `GEMINI.md` — Rules and safety laws (read every session).

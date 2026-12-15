@@ -17,7 +17,7 @@ Work advances ONLY when a chat's "Done When" check passes.
   - *Done when:* All tests pass. Save backup **`v1-working`** and **Freeze V1.**
 
 ## V2: Safe Upgrades (One Piece at a Time After `v1-working`)
-- [ ] **V2.1:** Full SAF Folder Browser (`ACTION_OPEN_DOCUMENT_TREE`).
+- [ ] ~~**V2.1:** Full SAF Folder Browser (`ACTION_OPEN_DOCUMENT_TREE`).~~ *(DEFERRED — Keep for later, skipped for now)*
 - [ ] **V2.2:** Preserve GPS (On/Off) toggle + Custom typed timing numbers.
 - [ ] **V2.3:** PNG & Keep Original Format export options.
 - [ ] **V2.4:** Crash-interruption state recovery.
