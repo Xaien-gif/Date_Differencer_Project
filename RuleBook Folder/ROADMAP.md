@@ -20,6 +20,6 @@ Work advances ONLY when a chat's "Done When" check passes.
 - [ ] ~~**V2.1:** Full SAF Folder Browser (`ACTION_OPEN_DOCUMENT_TREE`).~~ *(DEFERRED — Keep for later, skipped for now)*
 - [x] **V2.2:** Preserve GPS (On/Off) toggle + Custom typed timing numbers. *Device-proven + frozen 2026-12-15 (owner phone test clean).*
 - [x] **V2.3:** PNG & Keep Original Format export options + JPG Quality slider. *Device-proven + frozen 2026-12-16 (owner phone test clean).*
-- [ ] **V2.4:** Crash-interruption state recovery.
+- [x] **V2.4:** Settings persistence across restarts + honest interrupted-batch notice + truthful audit summary. *Device-proven + frozen 2026-12-16 (owner phone test clean).*
 - [ ] **V2.5:** Video support (only after proving real MP4 `CreateDate` UTC writing & read-back).
 - [ ] **V2.6:** Display limiters (Phase C) + preview card redesign — filename stem limiter 5/7/10/15+Custom+Full (extension intact, display-only), preview limiter 5/7/15/20+Custom+Full, cleaner shorter Dry Run/Home cards. *Built out of order at owner request 2026-12-15 (before V2.1–V2.5); tick + freeze only after device proof.*

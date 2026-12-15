@@ -6,6 +6,7 @@ import 'audit_screen.dart';
 import 'bridge_client.dart';
 import 'bridge_models.dart';
 import 'display_limits.dart';
+import 'dry_run_preview_hint.dart';
 import 'export_format_selector.dart';
 import 'plan_list.dart';
 
@@ -31,6 +32,13 @@ class DryRunScreen extends StatelessWidget {
   final ExportFormat exportFormat;
   final int jpgQuality;
 
+  /// V2.4 resume tracking: absolute completed count = this offset +
+  /// items finished in this (possibly sliced) batch. Null callbacks =
+  /// no saved batch to track (plain preview/tests).
+  final int batchProgressOffset;
+  final ValueChanged<int>? onBatchProgress;
+  final VoidCallback? onBatchFinished;
+
   const DryRunScreen({
     super.key,
     required this.plan,
@@ -42,6 +50,9 @@ class DryRunScreen extends StatelessWidget {
     this.preserveGps = false,
     this.exportFormat = ExportFormat.jpg,
     this.jpgQuality = 90,
+    this.batchProgressOffset = 0,
+    this.onBatchProgress,
+    this.onBatchFinished,
   });
 
   List<ExportItemRequest> _exportRequests() => exportRequestsFor(
@@ -60,6 +71,9 @@ class DryRunScreen extends StatelessWidget {
           items: _exportRequests(),
           plan: plan,
           displayLimits: displayLimits,
+          progressOffset: batchProgressOffset,
+          onProgress: onBatchProgress,
+          onFinished: onBatchFinished,
         ),
       ),
     );
@@ -97,36 +111,11 @@ class DryRunScreen extends StatelessWidget {
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Single top hint (owner redesign 2026-12-15):
-                        // "Showing X of Y files · Tap any card for raw
-                        // fields" — replaces the per-card footer hint.
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.touch_app_outlined,
-                                size: 15,
-                                color: Colors.grey.shade800,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  previewHintText(
-                                    plan.length,
-                                    displayLimits.previewLimit,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: Colors.grey.shade800,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        // Single top hint (extracted helper, V2.4).
+                        previewHintRow(
+                          context,
+                          plan.length,
+                          displayLimits.previewLimit,
                         ),
                         Expanded(
                           child: PlanListView(

@@ -57,6 +57,9 @@ class ExportFormatSelector extends StatelessWidget {
   final ValueChanged<ExportFormat> onFormatChanged;
   final ValueChanged<int> onQualityChanged;
 
+  /// V2.4: fired once per slider drag end so Home can persist quality.
+  final ValueChanged<int>? onQualityChangeEnd;
+
   const ExportFormatSelector({
     super.key,
     required this.format,
@@ -64,6 +67,7 @@ class ExportFormatSelector extends StatelessWidget {
     required this.hasJpgOriginal,
     required this.onFormatChanged,
     required this.onQualityChanged,
+    this.onQualityChangeEnd,
   });
 
   @override
@@ -121,7 +125,11 @@ class ExportFormatSelector extends StatelessWidget {
                 )
               else if (enabled) ...[
                 // Local-state slider: dragging rebuilds only this subtree.
-                QualitySlider(quality: quality, onChanged: onQualityChanged),
+                QualitySlider(
+                  quality: quality,
+                  onChanged: onQualityChanged,
+                  onChangeEnd: onQualityChangeEnd,
+                ),
                 if (format == ExportFormat.keepOriginal)
                   const Text(
                     'Applies only to JPG originals in this batch.',

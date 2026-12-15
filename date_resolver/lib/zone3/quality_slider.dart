@@ -28,10 +28,15 @@ class QualitySlider extends StatefulWidget {
   final int quality;
   final ValueChanged<int> onChanged;
 
+  /// Fired once when the drag ends (V2.4: persist quality once per
+  /// drag instead of writing storage on every drag frame).
+  final ValueChanged<int>? onChangeEnd;
+
   const QualitySlider({
     super.key,
     required this.quality,
     required this.onChanged,
+    this.onChangeEnd,
   });
 
   @override
@@ -82,6 +87,9 @@ class _QualitySliderState extends State<QualitySlider> {
           divisions: 99,
           label: '$_quality',
           onChanged: _drag,
+          onChangeEnd: widget.onChangeEnd == null
+              ? null
+              : (v) => widget.onChangeEnd!(_clamp(v.round())),
         ),
         Text(
           qualityLabel(_quality),

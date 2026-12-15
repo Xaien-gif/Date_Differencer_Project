@@ -24,10 +24,17 @@ class AuditSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = progress.total > 0 ? progress.total : fallbackTotal;
     final value = total > 0 ? (progress.current / total).clamp(0.0, 1.0) : null;
+    final done = running ? null : result;
+    final succeeded = done?.succeededCount ?? 0;
+    final failed = done?.failedCount ?? 0;
+    // Truthful header (V2.4 Option 2): never a green check on failure.
     final title = running
         ? 'Exporting ${progress.current}/$total files'
-        : '$total Files Exported';
-    final done = running ? null : result;
+        : done == null || failed == 0
+            ? '$total Files Exported'
+            : succeeded == 0
+                ? 'Export Failed (0 of $total Exported)'
+                : '$succeeded of $total Files Exported ($failed Failed)';
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
@@ -45,7 +52,7 @@ class AuditSummary extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 26,
-                  backgroundColor: Colors.green.shade600,
+                  backgroundColor: failed > 0 ? (succeeded == 0 ? Colors.red.shade600 : Colors.amber.shade700) : Colors.green.shade600,
                   child: running
                       ? Padding(
                           padding: const EdgeInsets.all(13),
@@ -55,7 +62,7 @@ class AuditSummary extends StatelessWidget {
                             color: Colors.white,
                           ),
                         )
-                      : const Icon(Icons.check, color: Colors.white, size: 30),
+                      : Icon(failed == 0 ? Icons.check : succeeded == 0 ? Icons.close : Icons.warning_amber_rounded, color: Colors.white, size: 30),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

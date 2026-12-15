@@ -17,11 +17,15 @@ class FolderInput extends StatelessWidget {
   final List<String> recentFolders;
   final ValueChanged<String> onSubmitted;
 
+  /// Typing / recent-chip taps (V2.4: persist folder text as it changes).
+  final ValueChanged<String>? onChanged;
+
   const FolderInput({
     super.key,
     required this.controller,
     required this.recentFolders,
     required this.onSubmitted,
+    this.onChanged,
   });
 
   @override
@@ -34,6 +38,7 @@ class FolderInput extends StatelessWidget {
           decoration:
               const InputDecoration(labelText: 'Export folder (in Pictures/)'),
           onSubmitted: onSubmitted,
+          onChanged: onChanged,
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -42,7 +47,10 @@ class FolderInput extends StatelessWidget {
           children: recentFolders
               .map((f) => ActionChip(
                     label: Text(f),
-                    onPressed: () => controller.text = f,
+                    onPressed: () {
+                      controller.text = f;
+                      onChanged?.call(f);
+                    },
                   ))
               .toList(),
         ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../zone1/media_item_model.dart';
 import 'audit_action_bar.dart';
+import 'audit_error_result.dart';
 import 'audit_file_list.dart';
 import 'audit_summary.dart';
 import 'bridge_client.dart';
@@ -28,6 +29,13 @@ class AuditScreen extends StatefulWidget {
 
   /// Home/Dry Run limits; Audit uses `filenameLimit` only (file list doc).
   final DisplayLimits displayLimits;
+
+  /// V2.4 batch tracking: absolute count = [progressOffset] + this
+  /// batch's progress; [onFinished] fires once with the final result
+  /// (success or synthesized failure) to clear the saved batch.
+  final int progressOffset;
+  final ValueChanged<int>? onProgress;
+  final VoidCallback? onFinished;
   const AuditScreen({
     super.key,
     required this.bridge,
@@ -35,6 +43,9 @@ class AuditScreen extends StatefulWidget {
     required this.items,
     this.plan = const [],
     this.displayLimits = const DisplayLimits(),
+    this.progressOffset = 0,
+    this.onProgress,
+    this.onFinished,
   });
 
   @override
@@ -53,6 +64,7 @@ class _AuditScreenState extends State<AuditScreen> {
   void initState() {
     super.initState();
     _progressSub = widget.bridge.onExportProgress.listen((p) {
+      widget.onProgress?.call(widget.progressOffset + p.current);
       if (mounted) setState(() => _progress = p);
     });
     _runExport();
@@ -73,6 +85,9 @@ class _AuditScreenState extends State<AuditScreen> {
         items: widget.items,
       );
       if (!mounted) return;
+      // Batch finished cleanly: clear the saved interrupted batch now
+      // (even if the app is killed while this screen sits here).
+      widget.onFinished?.call();
       setState(() {
         _result = result;
         _running = false;
@@ -83,25 +98,11 @@ class _AuditScreenState extends State<AuditScreen> {
       });
     } on PlatformException catch (e) {
       if (!mounted) return;
+      widget.onFinished?.call();
       setState(() {
         _errorCode = e.code;
         _running = false;
-        _result = ExportResult(
-          succeededCount: 0,
-          warningCount: 0,
-          failedCount: widget.items.length,
-          fileLogs: widget.items
-              .map(
-                (i) => ExportFileLog(
-                  originalName: i.originalName,
-                  targetName: i.targetName,
-                  status: 'failed',
-                  errorCode: e.code,
-                  reason: 'Export failed',
-                ),
-              )
-              .toList(),
-        );
+        _result = failedExportResult(widget.items, e.code);
       });
     }
   }

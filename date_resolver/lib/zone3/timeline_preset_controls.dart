@@ -15,6 +15,17 @@ class TimelinePresetControls extends StatefulWidget {
   final ValueChanged<int> onPause;
   final ValueChanged<int> onGap;
 
+  /// V2.4 restore seeds: previously saved custom numbers re-shown as
+  /// Custom chips (kept even after another preset is tapped).
+  final int? initialCustomStepSec;
+  final int? initialCustomPauseSec;
+  final int? initialCustomGapSec;
+
+  /// V2.4: report every newly applied custom so Home can persist it.
+  final ValueChanged<int?>? onCustomStepChanged;
+  final ValueChanged<int?>? onCustomPauseChanged;
+  final ValueChanged<int?>? onCustomGapChanged;
+
   const TimelinePresetControls({
     super.key,
     required this.stepSec,
@@ -23,6 +34,12 @@ class TimelinePresetControls extends StatefulWidget {
     required this.onStep,
     required this.onPause,
     required this.onGap,
+    this.initialCustomStepSec,
+    this.initialCustomPauseSec,
+    this.initialCustomGapSec,
+    this.onCustomStepChanged,
+    this.onCustomPauseChanged,
+    this.onCustomGapChanged,
   });
 
   @override
@@ -35,6 +52,23 @@ class _TimelinePresetControlsState extends State<TimelinePresetControls> {
   int? _customPauseSec;
   int? _customGapSec;
 
+  @override
+  void initState() {
+    super.initState();
+    _customStepSec = widget.initialCustomStepSec;
+    _customPauseSec = widget.initialCustomPauseSec;
+    _customGapSec = widget.initialCustomGapSec;
+  }
+
+  @override
+  void didUpdateWidget(TimelinePresetControls oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // V2.4: adopt restored seeds only when Home pushes new ones.
+    if (widget.initialCustomStepSec != oldWidget.initialCustomStepSec) _customStepSec = widget.initialCustomStepSec;
+    if (widget.initialCustomPauseSec != oldWidget.initialCustomPauseSec) _customPauseSec = widget.initialCustomPauseSec;
+    if (widget.initialCustomGapSec != oldWidget.initialCustomGapSec) _customGapSec = widget.initialCustomGapSec;
+  }
+
   Future<void> _askStep() async {
     final value = await askCustomTiming(
       context,
@@ -45,6 +79,7 @@ class _TimelinePresetControlsState extends State<TimelinePresetControls> {
     );
     if (value != null && mounted) {
       setState(() => _customStepSec = value);
+      widget.onCustomStepChanged?.call(value);
       widget.onStep(value);
     }
   }
@@ -59,6 +94,7 @@ class _TimelinePresetControlsState extends State<TimelinePresetControls> {
     );
     if (value != null && mounted) {
       setState(() => _customPauseSec = value);
+      widget.onCustomPauseChanged?.call(value);
       widget.onPause(value);
     }
   }
@@ -74,6 +110,7 @@ class _TimelinePresetControlsState extends State<TimelinePresetControls> {
     if (minutes != null && mounted) {
       final seconds = minutes * 60;
       setState(() => _customGapSec = seconds);
+      widget.onCustomGapChanged?.call(seconds);
       widget.onGap(seconds);
     }
   }

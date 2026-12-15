@@ -223,7 +223,8 @@ void main() {
     expect(fake.exportCalls, 1);
     expect(find.text('Export Audit'), findsOneWidget);
     // Owner redesign 2026-12-15: summary card + compact result cards.
-    expect(find.text('2 Files Exported'), findsOneWidget);
+    // V2.4 Option 2: header must be truthful (1 succeeded, 1 failed).
+    expect(find.text('1 of 2 Files Exported (1 Failed)'), findsOneWidget);
     expect(find.text('Pictures/DateResolver/'), findsOneWidget);
     expect(find.text('1 Succeeded'), findsOneWidget);
     expect(find.text('0 Warnings'), findsOneWidget);
