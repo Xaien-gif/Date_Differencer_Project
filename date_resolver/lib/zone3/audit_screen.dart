@@ -9,6 +9,7 @@ import 'audit_file_list.dart';
 import 'audit_summary.dart';
 import 'bridge_client.dart';
 import 'bridge_models.dart';
+import 'display_limits.dart';
 
 /// Audit: runs the approved export once and shows its verified result.
 ///
@@ -25,12 +26,15 @@ class AuditScreen extends StatefulWidget {
   /// Dry Run plan, parallel to [items], for original-date/shift display.
   final List<DryRunItem> plan;
 
+  /// Home/Dry Run limits; Audit uses `filenameLimit` only (file list doc).
+  final DisplayLimits displayLimits;
   const AuditScreen({
     super.key,
     required this.bridge,
     required this.targetFolderName,
     required this.items,
     this.plan = const [],
+    this.displayLimits = const DisplayLimits(),
   });
 
   @override
@@ -147,6 +151,7 @@ class _AuditScreenState extends State<AuditScreen> {
                   logs: _result?.fileLogs ?? const [],
                   requests: widget.items,
                   plan: widget.plan,
+                  displayLimits: widget.displayLimits,
                 ),
               ),
               const SizedBox(height: 12),

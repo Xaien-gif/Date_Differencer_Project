@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:date_resolver/zone1/media_item_model.dart';
 import 'package:date_resolver/zone3/bridge_client.dart';
 import 'package:date_resolver/zone3/bridge_models.dart';
+import 'package:date_resolver/zone3/display_limits.dart';
 import 'package:date_resolver/zone3/dry_run_screen.dart';
 import 'package:date_resolver/zone3/plan_list.dart';
 
@@ -288,5 +289,66 @@ void main() {
     );
     expect(find.text('Original time'), findsNWidgets(2));
     expect(find.text('Tap card for raw fields'), findsNothing);
+  });
+
+  // Owner fix 2026-12-15: Audit follows Filename shown (preset 10 here)
+  // on both name lines, and the Preview files limiter stays OFF in
+  // Audit — all 3 files listed although the preview showed only 1.
+  testWidgets('Audit @360dp: Filename 10 honoured, Preview limit OFF', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const stems = [
+      'd701648c36a1b2c3d4e5f60718293a4b',
+      'a8823787aab1c2d3e4f5061728394a5b6',
+      'f48f0793aab1c2d3e4f5061728394a5b6',
+    ];
+    final plan = [
+      for (var i = 0; i < stems.length; i++)
+        DryRunItem(
+          incomingOrder: i,
+          uriString: 'content://secret/${i + 1}',
+          originalName: '${stems[i]}.png',
+          targetName: '${stems[i]}.jpg',
+          originalTimeSec: 1700000000 + i,
+          assignedTimeSec: 1700000000 + i + (i == 0 ? 96 : 0),
+          warningBadges: const [],
+        ),
+    ];
+    final fake = FakeBridge();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DryRunScreen(
+          plan: plan,
+          settings: const TimelineSettings(),
+          targetFolderName: 'DateResolver',
+          bridge: fake,
+          displayLimits: const DisplayLimits(
+            filenameLimit: 10,
+            previewLimit: 1,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Showing 1 of 3 files · Tap any card for raw fields'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Approve Export'));
+    await tester.pumpAndSettle();
+    expect(fake.exportCalls, 1);
+    expect(find.text('Export Audit'), findsOneWidget);
+    for (final stem in stems) {
+      final head = stem.substring(0, 10);
+      expect(find.text('$head...jpg'), findsOneWidget);
+      expect(find.text('From: $head...png'), findsOneWidget);
+    }
+    expect(find.text('#1'), findsOneWidget);
+    expect(find.text('#2'), findsOneWidget);
+    expect(find.text('#3'), findsOneWidget);
+    expect(find.text('+1m 36s'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

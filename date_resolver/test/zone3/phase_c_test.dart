@@ -22,7 +22,14 @@ class _FakeBridge extends BridgeClient {
       succeededCount: items.length,
       warningCount: 0,
       failedCount: 0,
-      fileLogs: const [],
+      fileLogs: [
+        for (final item in items)
+          ExportFileLog(
+            originalName: item.originalName,
+            targetName: item.targetName,
+            status: 'success',
+          ),
+      ],
     );
   }
 }
@@ -36,6 +43,27 @@ List<DryRunItem> _longPlan(int n) => [
       targetName: 'abcdefghijklmnopqrst$i.jpg',
       originalTimeSec: 1700000000 + i,
       assignedTimeSec: 1700000000 + i,
+      warningBadges: const [],
+    ),
+];
+
+/// Long 32-char stems for Audit filename-limit tests. Item 1 shifts
+/// +96s so the green pill reads `+1m 36s`.
+const _auditStems = [
+  'd701648c36a1b2c3d4e5f60718293a4b',
+  'a8823787aab1c2d3e4f5061728394a5b6',
+  'f48f0793aab1c2d3e4f5061728394a5b6',
+];
+
+List<DryRunItem> _auditPlan() => [
+  for (var i = 0; i < _auditStems.length; i++)
+    DryRunItem(
+      incomingOrder: i,
+      uriString: 'content://secret/$i',
+      originalName: '${_auditStems[i]}.png',
+      targetName: '${_auditStems[i]}.jpg',
+      originalTimeSec: 1700000000 + i,
+      assignedTimeSec: 1700000000 + i + (i == 0 ? 96 : 0),
       warningBadges: const [],
     ),
 ];
@@ -190,6 +218,101 @@ void main() {
     // Full long timestamp present as an uncut string + pill rendered.
     expect(find.textContaining('Sep 30, 2026 · 12:59:59 PM'), findsWidgets);
     expect(find.text('+10m'), findsOneWidget);
+  });
+
+  // Owner fix 2026-12-15: Export Audit must follow the Filename shown
+  // setting (same limitFilename as Home/Dry Run) and must IGNORE the
+  // Preview files limiter — every exported file is always listed.
+  testWidgets('Audit preset 10 @360dp: limited names, all files listed', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final fake = _FakeBridge();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DryRunScreen(
+          plan: _auditPlan(),
+          settings: const TimelineSettings(),
+          targetFolderName: 'DateResolver',
+          bridge: fake,
+          displayLimits: const DisplayLimits(
+            filenameLimit: 10,
+            previewLimit: 1,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Showing 1 of 3 files · Tap any card for raw fields'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Approve Export'));
+    await tester.pumpAndSettle();
+    expect(fake.exported, 3);
+    expect(find.text('Export Audit'), findsOneWidget);
+    // 10 stem chars + ... + intact extension, on BOTH lines, all 3 files
+    // even though Preview files was limited to 1.
+    for (final stem in _auditStems) {
+      final head = stem.substring(0, 10);
+      expect(find.text('$head...jpg'), findsOneWidget);
+      expect(find.text('From: $head...png'), findsOneWidget);
+    }
+    expect(find.text('#1'), findsOneWidget);
+    expect(find.text('#2'), findsOneWidget);
+    expect(find.text('#3'), findsOneWidget);
+    // Old middle-chop (8 ... tail) must be gone from Audit.
+    expect(find.textContaining('d701648c...18293a4b.jpg'), findsNothing);
+    expect(find.text('+1m 36s'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Audit Full @360dp: long name wraps, +1m 36s pill pinned', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DryRunScreen(
+          plan: _auditPlan(),
+          settings: const TimelineSettings(),
+          targetFolderName: 'DateResolver',
+          bridge: _FakeBridge(),
+          displayLimits: const DisplayLimits(), // Full: filenameLimit null
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approve Export'));
+    await tester.pumpAndSettle();
+    expect(find.text('Export Audit'), findsOneWidget);
+    // Complete untruncated names: Full data is the long name with
+    // zero-width spaces between stem chars only (breakableFilename) —
+    // the `.jpg`/`.png` extension stays contiguous, never split.
+    String breakable(String stem, String ext) =>
+        '${stem.split('').join('\u200B')}$ext';
+    final nameFinder = find.text(breakable(_auditStems[0], '.jpg'));
+    expect(nameFinder, findsOneWidget);
+    expect(
+      find.text('From: ${breakable(_auditStems[0], '.png')}'),
+      findsOneWidget,
+    );
+    // Wraps onto 2 lines at 360dp (taller than one 15sp line) and the
+    // name stays inside the screen.
+    final nameRect = tester.getRect(nameFinder);
+    expect(nameRect.height, greaterThan(30));
+    expect(nameRect.right, lessThanOrEqualTo(360));
+    // Green +1m 36s pill: visible, pinned inside the card's right edge
+    // on the name's first line — not pushed off or clipped.
+    final pillFinder = find.text('+1m 36s');
+    expect(pillFinder, findsOneWidget);
+    final pillRect = tester.getRect(pillFinder);
+    expect(pillRect.right, lessThanOrEqualTo(360 - 16 - 12));
+    expect(pillRect.left, greaterThan(nameRect.left));
+    expect(pillRect.top, lessThan(nameRect.top + 5));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('controls: preset tap + custom dialog apply', (tester) async {
