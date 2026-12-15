@@ -37,19 +37,18 @@ object ImageExporter {
     ): Map<String, Any?> {
         val folder = targetFolderName.trim().ifEmpty { "DateResolver" }
         val logs = ArrayList<ExportFileLog>(items.size)
-        var succeeded = 0
-        var failed = 0
+        var succeeded = 0; var warning = 0; var failed = 0
 
         items.forEachIndexed { index, raw ->
             val result = exportSingle(context, folder, raw)
             logs.add(result)
-            if (result.status == "success") succeeded++ else failed++
+            when (result.status) { "success" -> succeeded++; "warning" -> warning++; else -> failed++ }
             onProgress?.invoke(index + 1, items.size)
         }
 
         return mapOf(
             "succeededCount" to succeeded,
-            "warningCount" to 0,
+            "warningCount" to warning,
             "failedCount" to failed,
             "fileLogs" to logs.map { it.toMap() },
         )
@@ -140,11 +139,11 @@ object ImageExporter {
                 throw IOException("EXIF verification failed after write")
             }
 
-            val publishValues = ContentValues().apply {
-                put(MediaStore.Images.Media.IS_PENDING, 0)
-            }
+            val publishValues = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
             resolver.update(newUri, publishValues, null, null)
-            return ExportFileLog(origName, targetName, "success", null, null)
+            val mtimeIssue = ExifWriter.applyAndVerifyFileTime(context, resolver, newUri, folder, targetName, timeSec)
+            return if (mtimeIssue == null) ExportFileLog(origName, targetName, "success", null, null)
+            else ExportFileLog(origName, targetName, "warning", "WARN_FILE_TIME_FAILED", mtimeIssue)
         } catch (e: Exception) {
             newUri?.let { try { resolver.delete(it, null, null) } catch (_: Exception) {} }
             return ExportFileLog(origName, targetName, "failed", "ERR_EXPORT_FAILED", e.message ?: "Export error")
