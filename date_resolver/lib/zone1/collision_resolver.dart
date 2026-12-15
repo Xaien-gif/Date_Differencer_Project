@@ -6,6 +6,7 @@ class CollisionResolver {
   const CollisionResolver._();
 
   static const String _fallbackStem = 'image';
+  static const String _videoFallbackStem = 'video';
   static const String _jpgExtension = '.jpg';
 
   /// Normalizes [originalName] into its base `.jpg` filename before collision checks.
@@ -21,8 +22,11 @@ class CollisionResolver {
       format: format,
       realFormatHint: item.realFormatHint,
       originalName: item.originalName,
+      isVideo: item.isVideo,
     );
-    return '${_extractStem(item.originalName)}$ext';
+    final stem = _extractStem(item.originalName,
+        fallback: item.isVideo ? _videoFallbackStem : _fallbackStem);
+    return '$stem$ext';
   }
 
   /// Assigns unique case-insensitive target names across [items].
@@ -62,22 +66,22 @@ class CollisionResolver {
     return List.unmodifiable(resolved);
   }
 
-  static String _extractStem(String originalName) {
+  static String _extractStem(String originalName, {String fallback = _fallbackStem}) {
     var trimmed = originalName.trim();
     final lastSlash = trimmed.lastIndexOf(RegExp(r'[/\\]'));
     if (lastSlash >= 0) {
       trimmed = trimmed.substring(lastSlash + 1).trim();
     }
-    if (trimmed.isEmpty) return _fallbackStem;
+    if (trimmed.isEmpty) return fallback;
 
     final dotIndex = trimmed.lastIndexOf('.');
     if (dotIndex == 0) {
       final afterDot = trimmed.substring(1).trim();
-      return afterDot.isEmpty ? _fallbackStem : afterDot;
+      return afterDot.isEmpty ? fallback : afterDot;
     }
     if (dotIndex > 0) {
       final stem = trimmed.substring(0, dotIndex).trim();
-      return stem.isEmpty ? _fallbackStem : stem;
+      return stem.isEmpty ? fallback : stem;
     }
     return trimmed;
   }

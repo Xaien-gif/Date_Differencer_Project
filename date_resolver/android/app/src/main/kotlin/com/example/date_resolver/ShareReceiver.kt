@@ -28,7 +28,7 @@ object ShareReceiver {
         rawUris.forEachIndexed { index, uri ->
             if (!isSupportedScheme(uri)) return@forEachIndexed
             val mimeType = safeGetMimeType(resolver, uri)
-            if (!isAllowedImageMime(mimeType)) return@forEachIndexed
+            if (!isAllowedMediaMime(mimeType)) return@forEachIndexed
             if (!isUriReadable(resolver, uri)) return@forEachIndexed
 
             validEntries.add(
@@ -112,9 +112,10 @@ object ShareReceiver {
         }
     }
 
-    private fun isAllowedImageMime(mimeType: String?): Boolean {
+    private fun isAllowedMediaMime(mimeType: String?): Boolean {
         if (mimeType.isNullOrBlank()) return true
         return mimeType.startsWith("image/") ||
+            mimeType.startsWith("video/") ||
             mimeType == "application/octet-stream" ||
             mimeType == "*/*"
     }

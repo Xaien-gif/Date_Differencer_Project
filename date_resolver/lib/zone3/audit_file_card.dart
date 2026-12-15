@@ -1,17 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../zone1/media_item_model.dart';
+import 'audit_video_pill.dart';
 import 'display_limits.dart';
 import 'plan_detail_row.dart';
 import 'plan_display_format.dart';
 
 /// One compact Export Audit result card (extracted from
-/// `audit_file_list.dart` 2026-12-15 so both files stay <= 170 lines).
-/// Lines: 1) output name + shift pill, 2) `From:` original, 3) timestamp.
-/// Filenames use the SAME `limitFilename` helper as Home / Dry Run:
-/// preset/Custom = N stem chars + `...` + intact `.ext`; Full (null)
-/// = complete name via `breakableFilename` (ZWSP in stem only, ext
-/// never split), wrapping instead of ellipsizing. Display only.
+/// `audit_file_list.dart` so both files stay <= 170 lines). Lines:
+/// 1) name + pills, 2) `From:` original, 3) timestamp. Filenames use
+/// the SAME `limitFilename` helper as Home / Dry Run; Full (null) =
+/// complete name via `breakableFilename`, wrapping not ellipsizing.
 class AuditFileCard extends StatelessWidget {
   final int index;
   final String outputName;
@@ -116,6 +115,10 @@ class AuditFileCard extends StatelessWidget {
                           bg: Colors.green.shade100,
                           fg: Colors.green.shade900,
                         ),
+                      ],
+                      if (planItem?.isVideo ?? false) ...[
+                        const SizedBox(width: 6),
+                        AuditVideoPill(realFormatHint: planItem!.realFormatHint, targetName: outputName),
                       ],
                     ],
                   ),

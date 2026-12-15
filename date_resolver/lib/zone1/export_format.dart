@@ -48,6 +48,9 @@ String extensionForFormatHint(String? hint) {
     'GIF' => '.gif',
     'BMP' => '.bmp',
     'AVIF' => '.avif',
+    'MP4' || 'M4V' => '.mp4',
+    'MOV' => '.mov', 'WEBM' => '.webm', 'MKV' => '.mkv',
+    '3GP' || '3GPP' => '.3gp', 'AVI' => '.avi',
     _ => '',
   };
 }
@@ -67,6 +70,9 @@ String knownExtensionOfName(String originalName) {
     '.png' || '.webp' || '.gif' || '.bmp' || '.avif' || '.heic' ||
     '.heif' =>
       ext == '.heif' ? '.heic' : ext,
+    '.mp4' || '.m4v' || '.mov' || '.webm' || '.mkv' || '.3gp' ||
+    '.3gpp' || '.avi' =>
+      ext,
     _ => '',
   };
 }
@@ -79,7 +85,15 @@ String targetExtension({
   required ExportFormat format,
   String? realFormatHint,
   required String originalName,
+  bool isVideo = false,
 }) {
+  if (isVideo) {
+    final fromHint = extensionForFormatHint(realFormatHint);
+    if (fromHint.isNotEmpty) return fromHint;
+    const videoExts = {'.mp4', '.m4v', '.mov', '.webm', '.mkv', '.3gp', '.3gpp', '.avi'};
+    final fromName = knownExtensionOfName(originalName);
+    return videoExts.contains(fromName) ? fromName : '.mp4';
+  }
   return switch (format) {
     ExportFormat.jpg => '.jpg',
     ExportFormat.png => '.png',

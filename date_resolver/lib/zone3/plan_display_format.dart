@@ -72,6 +72,7 @@ String breakableFilename(String name) {
 String detectedOutputLabel({
   required String? realFormatHint,
   required String targetName,
+  bool isVideo = false,
 }) {
   final hint = realFormatHint?.trim().toUpperCase() ?? '';
   final dot = targetName.lastIndexOf('.');
@@ -79,6 +80,10 @@ String detectedOutputLabel({
       ? targetName.substring(dot + 1).trim().toUpperCase()
       : '';
   final output = ext == 'JPEG' ? 'JPG' : ext.isEmpty ? 'JPG' : ext;
+  if (isVideo) {
+    final v = hint.isEmpty ? output : hint;
+    return 'Video: $v → Output: $output';
+  }
   if (hint.isEmpty) return 'Output: $output';
   return hint == output ? 'Format: $hint' : 'Detected: $hint → Output: $output';
 }

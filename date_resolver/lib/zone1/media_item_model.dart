@@ -68,6 +68,7 @@ class MediaItemInput {
   final int? mediaStoreId;
   final String? realFormatHint;
   final bool isAnimated;
+  final bool isVideo;
 
   const MediaItemInput({
     required this.incomingOrder,
@@ -77,6 +78,7 @@ class MediaItemInput {
     this.mediaStoreId,
     this.realFormatHint,
     this.isAnimated = false,
+    this.isVideo = false,
   });
 }
 
@@ -90,6 +92,7 @@ class DryRunItem {
   final int assignedTimeSec;
   final List<WarningBadge> warningBadges;
   final String? realFormatHint;
+  final bool isVideo;
 
   const DryRunItem({
     required this.incomingOrder,
@@ -100,6 +103,7 @@ class DryRunItem {
     required this.assignedTimeSec,
     this.warningBadges = const [],
     this.realFormatHint,
+    this.isVideo = false,
   });
 
   DryRunItem copyWith({
@@ -107,6 +111,7 @@ class DryRunItem {
     int? assignedTimeSec,
     List<WarningBadge>? warningBadges,
     String? realFormatHint,
+    bool? isVideo,
   }) {
     return DryRunItem(
       incomingOrder: incomingOrder,
@@ -117,6 +122,7 @@ class DryRunItem {
       assignedTimeSec: assignedTimeSec ?? this.assignedTimeSec,
       warningBadges: List.unmodifiable(warningBadges ?? this.warningBadges),
       realFormatHint: realFormatHint ?? this.realFormatHint,
+      isVideo: isVideo ?? this.isVideo,
     );
   }
 }

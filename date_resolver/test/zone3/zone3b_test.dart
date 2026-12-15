@@ -203,7 +203,7 @@ void main() {
       find.text('a.jpg'),
       findsNWidgets(2),
     ); // card (truncated) + sheet (full)
-    expect(find.textContaining('V1 reads no EXIF'), findsOneWidget);
+    expect(find.textContaining('Zone 2 returns MediaStore'), findsOneWidget);
     expect(find.textContaining('content://'), findsNothing);
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();

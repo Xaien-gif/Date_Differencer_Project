@@ -22,6 +22,7 @@ List<DryRunItem> buildPlan(
             mediaStoreId: item.mediaStoreId,
             realFormatHint: item.realFormatHint,
             isAnimated: item.isAnimated,
+            isVideo: item.isVideo,
           ))
       .toList();
   return CollisionResolver.resolve(

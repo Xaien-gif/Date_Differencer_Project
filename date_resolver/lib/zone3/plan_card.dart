@@ -36,6 +36,7 @@ class PlanCard extends StatelessWidget {
     return detectedOutputLabel(
       realFormatHint: item.realFormatHint ?? resolved?.realFormatHint,
       targetName: item.targetName,
+      isVideo: item.isVideo,
     );
   }
 

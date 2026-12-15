@@ -25,14 +25,11 @@ Future<void> showPlanCardSheet(
   );
 }
 
-/// Tap-to-inspect sheet: every raw field V1 actually holds for one item.
-///
-/// Honest limit: Zone 2 reads no EXIF/GPS tags and no video metadata, so
-/// there are no DateTimeOriginal/GPS/CreationDate values to show. The winning
-/// source in V1 is MediaStore `DATE_MODIFIED` (`dateModifiedSec`, see
-/// TimelineCalculator), which is what Row 1 of the card names. The sheet
-/// therefore lists the real raw fields only — never URIs/paths, never faked
-/// tags. Full (untruncated) names are shown here; cards stay compact.
+/// Tap-to-inspect sheet: every raw field actually held for one item.
+/// Honest limit: Zone 2 reads no EXIF/GPS tags, so there are no
+/// DateTimeOriginal/GPS values to show; the winning source is
+/// MediaStore `DATE_MODIFIED` (`dateModifiedSec`). Real raw fields
+/// only — never URIs/paths, never faked tags. Full names shown here.
 class PlanCardSheet extends StatelessWidget {
   final int index;
   final DryRunItem item;
@@ -102,6 +99,7 @@ class PlanCardSheet extends StatelessWidget {
               resolved?.mediaStoreId?.toString() ?? 'unknown',
             ),
             PlanRow('Share order', '${item.incomingOrder}'),
+            PlanRow('Media type', item.isVideo ? 'Video' : 'Image'),
             PlanRow('Detected format', _hint(resolved)),
             PlanRow('Animated', '${resolved?.isAnimated ?? false}'),
             PlanRow(
@@ -117,9 +115,9 @@ class PlanCardSheet extends StatelessWidget {
             PlanRow('Warnings', warnings, valueMaxLines: 2),
             const SizedBox(height: 8),
             Text(
-              'V1 reads no EXIF/GPS or video tags. Zone 2 returns only '
-              'MediaStore DATE_MODIFIED, MediaStore ID, sniffed format, '
-              'and the animated flag — those raw fields are listed above.',
+              'Zone 2 returns MediaStore DATE_MODIFIED, MediaStore ID, '
+              'sniffed format, and animated/video flags. Videos export '
+              'losslessly; MP4/MOV outputs get patched header dates.',
               style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 8),

@@ -13,6 +13,7 @@ class ResolvedMediaItem {
   final int? mediaStoreId;
   final String? realFormatHint;
   final bool isAnimated;
+  final bool isVideo;
 
   const ResolvedMediaItem({
     required this.incomingOrder,
@@ -22,6 +23,7 @@ class ResolvedMediaItem {
     this.mediaStoreId,
     this.realFormatHint,
     this.isAnimated = false,
+    this.isVideo = false,
   });
 
   factory ResolvedMediaItem.fromMap(Map<String, dynamic> m) => ResolvedMediaItem(
@@ -32,6 +34,7 @@ class ResolvedMediaItem {
         mediaStoreId: (m['mediaStoreId'] as num?)?.toInt(),
         realFormatHint: m['realFormatHint'] as String?,
         isAnimated: (m['isAnimated'] as bool?) ?? false,
+        isVideo: (m['isVideo'] as bool?) ?? false,
       );
 }
 
@@ -53,6 +56,9 @@ class ExportItemRequest {
   /// V2.3: JPG quality 1-100 (default 90). Ignored for lossless outputs.
   final int jpgQuality;
 
+  /// V2.5: true routes this item to the lossless video exporter.
+  final bool isVideo;
+
   const ExportItemRequest({
     required this.uriString,
     required this.originalName,
@@ -61,6 +67,7 @@ class ExportItemRequest {
     this.preserveGps = false,
     this.exportFormat = ExportFormat.jpg,
     this.jpgQuality = 90,
+    this.isVideo = false,
   });
 
   Map<String, Object?> toMap() => {
@@ -71,6 +78,7 @@ class ExportItemRequest {
     'preserveGps': preserveGps,
     'exportFormat': exportFormat.wireName,
     'jpgQuality': jpgQuality.clamp(1, 100),
+    'isVideo': isVideo,
   };
 }
 
@@ -91,6 +99,7 @@ List<ExportItemRequest> exportRequestsFor(
         preserveGps: preserveGps,
         exportFormat: exportFormat,
         jpgQuality: jpgQuality,
+        isVideo: item.isVideo,
       ),
     )
     .toList();

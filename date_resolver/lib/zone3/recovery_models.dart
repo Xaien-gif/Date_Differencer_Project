@@ -136,7 +136,7 @@ Map<String, Object?> resolvedToMap(ResolvedMediaItem r) => {
       'incomingOrder': r.incomingOrder, 'uriString': r.uriString,
       'originalName': r.originalName, 'dateModifiedSec': r.dateModifiedSec,
       'mediaStoreId': r.mediaStoreId, 'realFormatHint': r.realFormatHint,
-      'isAnimated': r.isAnimated,
+      'isAnimated': r.isAnimated, 'isVideo': r.isVideo,
     };
 
 ResolvedMediaItem? resolvedFromOrNull(Object? raw, int fallbackOrder) {
@@ -155,5 +155,6 @@ ResolvedMediaItem? resolvedFromOrNull(Object? raw, int fallbackOrder) {
     mediaStoreId: _optInt(m['mediaStoreId'], 0, 1 << 40),
     realFormatHint: m['realFormatHint'] as String?,
     isAnimated: m['isAnimated'] == true,
+    isVideo: m['isVideo'] == true,
   );
 }

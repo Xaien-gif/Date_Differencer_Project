@@ -89,7 +89,7 @@ class BridgeChannelHandler(
 
         executor.execute {
             try {
-                val resolved = MediaStoreResolver.resolveAll(appContext, snapshot)
+                val resolved = VideoIntakeHelper.enrich(appContext, MediaStoreResolver.resolveAll(appContext, snapshot))
                 mainHandler.post { if (!disposed) result.success(resolved) }
             } catch (oom: OutOfMemoryError) {
                 mainHandler.post {
@@ -118,7 +118,7 @@ class BridgeChannelHandler(
 
         executor.execute {
             try {
-                val exportResult = ImageExporter.exportBatch(
+                val exportResult = MixedExportRunner.exportBatch(
                     appContext,
                     folderName,
                     rawItems,

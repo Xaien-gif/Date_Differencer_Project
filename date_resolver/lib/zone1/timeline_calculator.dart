@@ -59,6 +59,7 @@ class TimelineCalculator {
           assignedTimeSec: assignedTime,
           warningBadges: List.unmodifiable(badges),
           realFormatHint: item.realFormatHint,
+          isVideo: item.isVideo,
         ),
       );
     }
@@ -100,6 +101,7 @@ class TimelineCalculator {
     ExportFormat exportFormat,
   ) {
     final badges = <WarningBadge>[];
+    if (item.isVideo) return badges; // videos: no image format badges
     if (item.realFormatHint?.trim().toUpperCase() == 'WEBP') {
       // Conversion badges only when the format actually changes; keeping
       // WEBP warns honestly that platforms may drop its EXIF metadata.
