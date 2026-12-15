@@ -4,6 +4,7 @@ import '../zone1/media_item_model.dart';
 import 'audit_screen.dart';
 import 'bridge_client.dart';
 import 'bridge_models.dart';
+import 'display_limits.dart';
 import 'plan_list.dart';
 
 /// Dry-run preview (Chat 5 Approve gate).
@@ -19,6 +20,7 @@ class DryRunScreen extends StatelessWidget {
   final List<ResolvedMediaItem> resolvedItems;
   final String targetFolderName;
   final BridgeClient bridge;
+  final DisplayLimits displayLimits;
 
   const DryRunScreen({
     super.key,
@@ -27,6 +29,7 @@ class DryRunScreen extends StatelessWidget {
     this.resolvedItems = const [],
     required this.targetFolderName,
     required this.bridge,
+    this.displayLimits = const DisplayLimits(),
   });
 
   List<ExportItemRequest> _exportRequests() => plan
@@ -78,10 +81,32 @@ class DryRunScreen extends StatelessWidget {
             Expanded(
               child: plan.isEmpty
                   ? const Center(child: Text('No items to export.'))
-                  : PlanListView(
-                      plan: plan,
-                      settings: settings,
-                      resolvedItems: resolvedItems,
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Single top hint (owner redesign 2026-12-15):
+                        // "Showing X of Y files · Tap any card for raw
+                        // fields" — replaces the per-card footer hint.
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            previewHintText(
+                              plan.length,
+                              displayLimits.previewLimit,
+                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: Colors.grey.shade600),
+                          ),
+                        ),
+                        Expanded(
+                          child: PlanListView(
+                            plan: plan,
+                            settings: settings,
+                            resolvedItems: resolvedItems,
+                            displayLimits: displayLimits,
+                          ),
+                        ),
+                      ],
                     ),
             ),
             const SizedBox(height: 8),

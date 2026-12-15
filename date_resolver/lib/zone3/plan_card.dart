@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../zone1/media_item_model.dart';
 import 'bridge_models.dart';
+import 'display_limits.dart';
+import 'plan_card_badges.dart';
+import 'plan_card_grid.dart';
 import 'plan_card_sheet.dart';
 import 'plan_detail_row.dart';
 import 'plan_display_format.dart';
@@ -13,19 +16,23 @@ import 'plan_display_format.dart';
 /// "Share order". MediaStore ID is Android's official save-order ID and the
 /// same-second tie-breaker in Zone 1 sorting.
 ///
-/// Layout (owner spec): `#1 • FileName: ...` middle-truncated on one line
-/// on the left (display only, no copy icon); Detected pill beside it, or
-/// below it when the name line is too long (adjusted 2026-12-15).
-/// All detail rows share a fixed 130dp label column with left-aligned,
-/// single-line values (`Dec 14, 2026 · 07:40:02 AM`). Row 1 names the real
-/// winning source — V1's Zone 1 takes `originalTimeSec` from MediaStore
-/// `dateModifiedSec`, so the label is `Source (MediaStore)`, not a faked
-/// EXIF tag. Tapping the card opens the raw-fields bottom sheet.
+/// Layout (owner redesign 2026-12-15): `#1 · FileName: ...` (stem-limited
+/// by Phase C, extension intact) on its own full line; Detected pill left
+/// + warning badges right on line 2; divider; Original/Resolved time rows
+/// with right-aligned single-line dates (pill wraps below when tight);
+/// divider; two-column metadata grid (see `plan_card_grid.dart`). The
+/// "Tap any card..." hint lives once in the screen subtitle, not per card.
+/// The inspect sheet still names the real winning source honestly:
+/// `Source (MediaStore)`. Tapping the card opens that bottom sheet.
+///
+/// Phase C: accepts optional [filenameLimit] (stem presets 5/7/10/15 +
+/// manual + Full). Display only — never changes export.
 class PlanCard extends StatelessWidget {
   final int index;
   final DryRunItem item;
   final ResolvedMediaItem? resolved;
   final TimelineSettings settings;
+  final int? filenameLimit;
 
   const PlanCard({
     super.key,
@@ -33,6 +40,7 @@ class PlanCard extends StatelessWidget {
     required this.item,
     required this.resolved,
     required this.settings,
+    this.filenameLimit,
   });
 
   /// Sniffed source format pill. Output is always JPG in V1. The
@@ -75,48 +83,55 @@ class PlanCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Wrap (owner adjustment 2026-12-15): Detected pill sits
-                // beside the name when it fits, and drops below it when
-                // the filename line is too long — never squeezed.
+                // Line 1 (owner redesign 2026-12-15): number + filename on
+                // their own full-width line so nothing crowds the name.
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: formatFinalNumber(index),
+                        style: bigNumberStyle,
+                      ),
+                      const TextSpan(
+                        text: ' · ',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                      TextSpan(
+                        text: 'FileName: ${limitFilename(item.originalName, filenameLimit)}',
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14),
+                ),
+                const SizedBox(height: 7),
+                // Line 2: Detected pill left, warning badges right; the
+                // Wrap keeps them clean (wraps instead of overflowing).
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: formatFinalNumber(index),
-                            style: bigNumberStyle,
-                          ),
-                          const TextSpan(
-                            text: ' · ',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                          TextSpan(
-                            text: 'FileName: ${middleTruncateFilename(item.originalName)}',
-                          ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14),
-                    ),
                     PlanPill(
                       text: _detectedLabel(resolved),
                       bg: Colors.purple.shade100,
                       fg: Colors.purple.shade900,
                     ),
+                    if (badges.isNotEmpty)
+                      PlanCardBadges(badges: badges, settings: settings),
                   ],
                 ),
-                const SizedBox(height: 8),
-                PlanRow(
-                  'Source (MediaStore)',
+                const SizedBox(height: 10),
+                const Divider(height: 1),
+                const SizedBox(height: 10),
+                PlanTimeRow(
+                  'Original time',
                   formatReadableDate(item.originalTimeSec),
                 ),
-                PlanRow(
+                const SizedBox(height: 6),
+                PlanTimeRow(
                   'Resolved time',
                   formatReadableDate(item.assignedTimeSec),
                   bold: true,
@@ -124,41 +139,20 @@ class PlanCard extends StatelessWidget {
                       ? formatAdjustment(adjustment)
                       : null,
                 ),
-                const Divider(height: 16),
-                PlanRow(
-                  'Date modified',
-                  formatReadableDate(
+                const SizedBox(height: 10),
+                const Divider(height: 1),
+                const SizedBox(height: 10),
+                PlanCardGrid(
+                  dateModified: formatReadableDate(
                     resolved?.dateModifiedSec ?? item.originalTimeSec,
                   ),
-                ),
-                PlanRow(
-                  'Source MediaStore ID',
-                  resolved?.mediaStoreId?.toString() ?? 'unknown',
-                ),
-                PlanRow('Share order', '${item.incomingOrder}'),
-                PlanRow('Output file', middleTruncateFilename(item.targetName)),
-                if (badges.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: badges
-                        .map(
-                          (b) => Chip(
-                            label: Text(b.labelFor(settings)),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        )
-                        .toList(),
+                  outputFile: limitFilename(
+                    item.targetName,
+                    filenameLimit,
                   ),
-                ],
-                const SizedBox(height: 4),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'Tap card for raw fields',
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-                  ),
+                  mediaStoreId:
+                      resolved?.mediaStoreId?.toString() ?? 'unknown',
+                  shareOrder: '${item.incomingOrder}',
                 ),
               ],
             ),

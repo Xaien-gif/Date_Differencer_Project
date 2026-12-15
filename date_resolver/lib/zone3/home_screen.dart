@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../zone1/media_item_model.dart';
 import 'bridge_client.dart';
 import 'bridge_models.dart';
+import 'display_limits.dart';
+import 'display_limit_controls.dart';
 import 'dry_run_screen.dart';
 import 'folder_input.dart';
 import 'home_plan_section.dart';
@@ -31,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _gapSec = _d.batchGapSec;
   int _planVersion = 0;
   List<String> _recentFolders = const ['DateResolver'];
+  DisplayLimits _displayLimits = const DisplayLimits();
 
   @override
   void initState() {
@@ -52,13 +55,8 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       setState(() {
         _items = items;
-        if (items.isEmpty) {
-          _plan = const [];
-          _status = 'Waiting for shared images.';
-        } else {
-          _rebuildPlan();
-          _status = '${_plan.length} items ready.';
-        }
+        if (items.isEmpty) { _plan = const []; _status = 'Waiting for shared images.'; }
+        else { _rebuildPlan(); _status = '${_plan.length} items ready.'; }
       });
     } on PlatformException catch (e) {
       if (!mounted) return;
@@ -84,14 +82,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void _addRecentFolder(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
-    setState(() {
-      _recentFolders = [
-        trimmed,
-        ..._recentFolders.where((f) => f != trimmed),
-      ].take(5).toList();
-    });
+    setState(() => _recentFolders = [
+      trimmed,
+      ..._recentFolders.where((f) => f != trimmed),
+    ].take(5).toList());
   }
-
   TimelineSettings get _settings => TimelineSettings(
     stepOffsetSec: _stepSec,
     sessionPauseThresholdSec: _pauseSec,
@@ -111,6 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
           resolvedItems: _items,
           targetFolderName: folder,
           bridge: _bridge,
+          displayLimits: _displayLimits,
         ),
       ),
     );
@@ -128,7 +124,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Date Resolver')),
-      // One scrollable page keeps the folder field reachable with keyboard open.
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -145,11 +140,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPause: (v) => _applySetting(() => _pauseSec = v),
                 onGap: (v) => _applySetting(() => _gapSec = v),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
               FolderInput(
                 controller: _folderController,
                 recentFolders: _recentFolders,
                 onSubmitted: _addRecentFolder,
+              ),
+              const SizedBox(height: 8),
+              DisplayLimitControls(
+                limits: _displayLimits,
+                onChanged: (l) => setState(() => _displayLimits = l),
               ),
               const SizedBox(height: 8),
               HomePlanSection(
@@ -159,6 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 settings: _settings,
                 resolvedItems: _items,
                 version: _planVersion,
+                displayLimits: _displayLimits,
               ),
             ],
           ),

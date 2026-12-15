@@ -154,13 +154,14 @@ void main() {
     expect(find.text('1000102232'), findsOneWidget);
     expect(find.text('1000102199'), findsOneWidget);
     expect(find.text('Share order'), findsNWidgets(2));
-    // Refined rows (owner spec 2026-12-14): Row 1 names the real winning
-    // source (MediaStore DATE_MODIFIED in V1 — see TimelineCalculator),
-    // old "Original time" label is gone, tap hint shows on every card.
-    expect(find.text('Source (MediaStore)'), findsNWidgets(2));
+    // Redesigned card (owner 2026-12-15): "Original time" row on the card;
+    // honest "Source (MediaStore)" label lives in the inspect sheet only.
+    // Per-card tap hint is gone — one top subtitle hint replaces it.
+    expect(find.text('Original time'), findsNWidgets(2));
     expect(find.text('Resolved time'), findsNWidgets(2));
-    expect(find.text('Original time'), findsNothing);
-    expect(find.text('Tap card for raw fields'), findsNWidgets(2));
+    expect(find.text('Source (MediaStore)'), findsNothing);
+    expect(find.text('Tap card for raw fields'), findsNothing);
+    expect(find.text('Tap any card for raw fields'), findsOneWidget);
     expect(find.text('Output file'), findsNWidgets(2));
     expect(find.text('a.jpg'), findsOneWidget);
     expect(find.text('bad.jpg'), findsOneWidget);
@@ -285,7 +286,7 @@ void main() {
       find.textContaining('#1 · FileName', findRichText: true),
       findsOneWidget,
     );
-    expect(find.text('Source (MediaStore)'), findsNWidgets(2));
-    expect(find.text('Tap card for raw fields'), findsNWidgets(2));
+    expect(find.text('Original time'), findsNWidgets(2));
+    expect(find.text('Tap card for raw fields'), findsNothing);
   });
 }

@@ -22,3 +22,4 @@ Work advances ONLY when a chat's "Done When" check passes.
 - [ ] **V2.3:** PNG & Keep Original Format export options.
 - [ ] **V2.4:** Crash-interruption state recovery.
 - [ ] **V2.5:** Video support (only after proving real MP4 `CreateDate` UTC writing & read-back).
+- [ ] **V2.6:** Display limiters (Phase C) + preview card redesign — filename stem limiter 5/7/10/15+Custom+Full (extension intact, display-only), preview limiter 5/7/15/20+Custom+Full, cleaner shorter Dry Run/Home cards. *Built out of order at owner request 2026-12-15 (before V2.1–V2.5); tick + freeze only after device proof.*
