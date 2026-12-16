@@ -1,67 +1,248 @@
-# Date Resolver — Android Media Timestamp, Burst Order & Format Fixer
+# 🕒 Date Resolver
 
-**Date Resolver** is a lightweight, 100% offline, privacy-first Android 13+ utility (built with Flutter & native Kotlin) that repairs scrambled photo and video timestamps before you transfer files to a Windows PC, back up to Google Photos, or browse in Gallery apps.
+**Fix scrambled photo and video dates. Get your media back in the right order.**
 
----
+Date Resolver is an offline Android app that fixes incorrectly ordered photos and videos, especially when downloading multiple files quickly or transferring them between devices.
 
-## Why Date Resolver Exists (Problems Solved)
+### 📌 Release Information
 
-- **Fix Identical Timestamps on Rapid Burst Downloads:** When downloading batches of images or videos within the same second (e.g., from browsers, messaging apps, or social media), Android saves them all with identical `DATE_MODIFIED` timestamps—causing galleries and Windows File Explorer to sort them out of order.
-- **Preserve True MediaStore Insertion Order:** Uses Android's `MediaStore._ID` row order (plus share/pick order fallback) as a deterministic tie-breaker for same-second bursts, keeping sequence order intact across Windows PC USB transfers and Google Photos uploads.
-- **Detect & Convert Disguised WEBP Files to Genuine JPG/PNG:** Inspects real file header magic bytes—never trusting `.png` or `.jpg` extensions blindly—to detect disguised WEBP, PNG, JPG, HEIC, GIF, BMP, and AVIF images (including animated first-frame handling) and convert them to genuine JPG (adjustable quality `1–100`), lossless PNG, or Keep Original Format with verified EXIF `DateTimeOriginal`, `DateTimeDigitized`, `DateTime`, and local `OffsetTime*` tags.
-- **Lossless MP4/MOV Video Export & UTC Header Patching:** Stream-copies video bytes verbatim (`inputSize == outputSize` verified, zero re-encoding) while patching `mvhd` and `tkhd` creation/modification UTC timestamps (`+2,082,844,800` QuickTime epoch offset) with independent read-back verification.
-- **Sync External Filesystem Dates (`File.lastModified`):** Sets the exported file's outside filesystem mtime and runs `MediaScannerConnection.scanFile`, ensuring file managers (like Solid Explorer) and Windows PC transfers sort identically to Gallery apps.
-- **Smart EXIF Anchoring:** Automatically anchors photos to embedded EXIF `DateTimeOriginal` when valid instead of a copied-today `DATE_MODIFIED` timestamp.
+* **GitHub Release:** v1.0.0 — First Public Release
+* **App Version:** v1.0.0
+* **Platform:** Android 13+
+* **APK Size:** Approximately 48.5 MB
+* **Built with:** Flutter and native Android
+* **Tested on:** Infinix Smart 8 (XOS 13)
+* **Internet:** Not required
 
----
 
-## Key Features & Privacy Guarantees
 
-- **Originals Are Strictly Read-Only:** Never edits, renames, moves, or deletes source media. Every export writes new files cleanly into `Pictures/<ChosenFolder>/` (default `DateResolver`) using Android `MediaStore` safe pending publishing (`IS_PENDING = 1` → verified → `IS_PENDING = 0`).
-- **Mandatory Dry Run Preview Gate:** Review the exact calculated sequence, `#1, #2...` timestamps, micro-thumbnails, warning badges, and tap any card to inspect raw embedded vs. Android filesystem metadata before a single byte is written.
-- **100% Offline, Zero Tracking, Zero Ads:** Requests **zero internet permissions**—runs entirely on-device.
-- **Granular Metadata Privacy:**
-  - **Preserve GPS location** defaults to **OFF** (strips location tags by default; toggle ON anytime).
-  - **Preserve photo details** defaults to **ON** (copies camera Make, Model, Lens, ISO, Shutter Speed, Aperture, Focal Length independently of GPS).
-- **Three Ways to Load Media:**
-  1. Share directly from any Gallery or File Manager (`ACTION_SEND` / `ACTION_SEND_MULTIPLE`).
-  2. **Add Folder** (SAF `ACTION_OPEN_DOCUMENT_TREE` top-level folder picker, 300-file cap).
-  3. **Add Files** (SAF `ACTION_OPEN_DOCUMENT` multi-file picker, 300-file cap).
-- **Smooth Timeline & Export Controls:**
-  - Sliders + custom values for **Step** (`1s–60s`), **Session Pause** (`Off–5m`), **Batch Gap** (`Off–30m`).
-  - Display-only **Filename length** (`5 chars–Full name`) and **Preview files** (`5 files–All files`) limiters.
-  - Persistent settings and up to **6 recent destination folder presets**.
-  - **Export Audit** screen with truthful Succeeded / Warnings / Failed counts and an **Open Gallery** shortcut.
+## 🤔 Why Date Resolver?
 
----
+Imagine downloading **50 anime images from TikTok in just 10 seconds**. That's approximately five images every second!
 
-## How to Install APK
+Android may give those five images the exact same save time, making it difficult for Gallery apps and file managers to know which came first.
 
-1. Go to the **[Releases](../../releases)** page and download the latest `app-release.apk`.
-2. Open the downloaded `.apk` file on your Android 13+ phone (tested on **Infinix Smart 8 / XOS 13**).
-3. If prompted, tap **Settings** → enable **Allow from this source** for your browser or file manager, then tap **Install**.
+For example:
 
----
 
-## How to Use
 
-### Method A: Share from Gallery
-1. Open your phone's Gallery or Photos app and select your burst photos or videos.
-2. Tap **Share** → select **Date Resolver**.
-3. Adjust **Timing Rules** (default `1s` step works great for bursts), choose your **Export Format** (`JPG`, `PNG`, or `Original`), and set your **File Destination** inside `Pictures/`.
-4. Tap **Review Dry Run ▶** to verify the timeline and target filenames (tap any card to inspect raw embedded EXIF & MediaStore fields).
-5. Tap **Approve Export**, review the **Export Audit** results, and tap **Open Gallery** or **Done**.
+|Image|Before|After (1-second Step)|
+|-|-|-|
+|Anime\_01|12:00:00|12:00:00|
+|Anime\_02|12:00:00|12:00:01|
+|Anime\_03|12:00:00|12:00:02|
+|Anime\_04|12:00:00|12:00:03|
+|Anime\_05|12:00:00|12:00:04|
 
-### Method B: Add Folder or Add Files Inside the App
-1. Open **Date Resolver**.
-2. Tap **Add Folder** to scan a folder's top-level photos/videos, or **Add Files** to pick specific files in order (up to 300 items per batch).
-3. Review the Dry Run preview and tap **Approve Export** to write the resolved copies into `Pictures/<Folder>/`.
 
----
 
-## Architecture Overview
+Instead of five images sharing the same save time, Date Resolver gives each one its own place in the timeline!
 
-Date Resolver enforces a strict 3-zone separation:
-- **Zone 1 (`date_resolver/lib/zone1/`):** Pure Dart sorting, timeline reconstruction math, export format resolution, and collision renaming (100% offline unit-tested).
-- **Zone 2 (`date_resolver/android/.../kotlin/`):** Native Android 13 bridge—3-tier MediaStore URI lookup, header byte sniffing, EXIF & MP4 box patching, downsampled thumbnails, and SAF ingestion.
-- **Zone 3 (`date_resolver/lib/zone3/`):** Material 3 Flutter UI, local-state 60fps sliders, settings persistence, Dry Run preview gate, and Export Audit.
+Other problems it helps solve:
+
+* 💻 File dates changing after transferring photos to a PC.
+* 🖼️ WEBP images disguised as JPG or PNG files.
+* 🔄 Different dates appearing in Gallery apps and file managers.
+
+It corrects both internal media dates and outside file dates, then refreshes Android's media library to help keep everything organized.
+
+
+
+## ✨ Key Features
+
+### 🧠 Smart Date Restoration
+
+
+
+* **Original Photo Dates:** Uses the real camera date when available.
+* **Download Order Recovery:** Uses Android's saved file order and file selection order to help reconstruct the correct sequence.
+* **Unique Times:** Separates files downloaded within the same second.
+* **Session Detection:** Recognizes pauses between separate groups of downloads.
+
+
+
+### ⏱️ Custom Timeline Controls
+
+One of Date Resolver's most important features!
+
+When several files share the same save time, they need to be separated into a sensible order. Date Resolver uses three settings to organize those files and distinguish separate download sessions.
+
+
+
+|Setting|Default|What it does|
+|-|-:|-|
+|**Step**|1 second|Adds time between consecutive files in the same group.|
+|**Pause**|30 seconds|Helps recognize when one download group ends and another begins.|
+|**Gap**|3 minutes|Keeps separate download sessions apart to prevent their corrected times from overlapping.|
+
+
+
+
+
+**Example:** Five images all have the same original save time of `12:00:00`. With the default 1-second Step, they become `12:00:00`, `12:00:01`, `12:00:02`, `12:00:03`, and `12:00:04`.
+
+
+
+**💡 Recommended for beginners:** Keep all three settings at their default values. They provide a ready-to-use starting point for organizing your media. You don't need to understand or adjust them to use Date Resolver.
+
+You can customize them later when you understand how they affect your Photos \& Videos order.
+
+Available ranges:
+
+* Step: 1–60 seconds.
+* Pause: Off–5 minutes.
+* Gap: Off–30 minutes.
+
+You can use the sliders or enter your own values.
+
+
+
+### 📂 Three Ways to Add Your Media
+
+Date Resolver gives you three ways to select the photos and videos you want to fix. Choose the method that best fits your needs.
+
+**1. 📤 Share — Recommended**
+
+The easiest way to fix specific photos and videos.
+
+1. Open your Gallery, Google Photos, or File Manager.
+2. Select the photos and videos you want to fix.
+3. Tap **Share** and choose **Date Resolver**.
+4. Your selected media will be sent directly to the app for processing.
+
+This is particularly useful when fixing a specific collection of downloaded anime images, memes, screenshots, or videos without having to search for them again inside Date Resolver.
+
+
+
+**2. 📁 Add Folder**
+
+Use this when you want to process multiple files from the same folder.
+
+1. Open Date Resolver.
+2. Tap **Add Folder**.
+3. Choose the folder containing your photos and videos.
+4. Date Resolver scans the files directly inside that folder.
+
+**Important:** Only the selected folder's top-level files are scanned. Nested folders are safely ignored, so selecting `Pictures/` won't automatically include files from all its other folders.
+
+
+
+**3. 🗂️ Add Files**
+
+Use this when you want more control over exactly which files are included.
+
+1. Open Date Resolver.
+2. Tap **Add Files**.
+3. Browse your device and select the specific photos and videos you need.
+4. Add them to your processing list in your preferred selection order.
+
+This is useful when your media is scattered across different folders or you only want to fix a few particular files.
+
+*Both Add Folder and Add Files support up to 300 files per batch.*
+
+
+
+### 🖼️ Image Formats \& Conversion
+
+Recognizes actual image formats, even when their file extensions are incorrect.
+
+**Supported:** JPG, PNG, WEBP, HEIC, GIF, BMP, and AVIF.
+
+Choose from three export options:
+
+* **JPG:** Adjustable quality from 1–100 (default: 90).
+* **PNG:** Lossless output.
+* **Original:** Keeps the original file format.
+
+A warning appears when JPG quality is below 60. Animated images use their first frame when converted.
+
+
+
+### 🎬 Video Date Fixing
+
+* Supports MP4, MOV, and other video files.
+* Copies videos without re-encoding or reducing quality.
+* Fixes and verifies internal creation dates in MP4 and MOV files.
+* Warns when formats such as WebM and MKV cannot have their internal dates updated in the same way.
+* Checks copied file sizes to help verify that video content remains unchanged.
+
+
+
+### 🛡️ Original Files Stay Safe
+
+Your original photos and videos are **never edited, moved, renamed, or deleted**.
+
+Date Resolver creates separate corrected copies in `Pictures/DateResolver/` (or any custom folder you choose).
+
+* **Dry Run Preview:** Nothing is saved until you review the changes and tap **Approve Export**.
+* **File Protection:** Duplicate filenames are automatically renamed instead of overwritten.
+* **Safe Saving:** Checks exported files before making them visible in your Gallery.
+
+
+
+### 👀 Detailed Preview
+
+Before exporting, you can review:
+
+* Small photo thumbnails and video icons.
+* Old and new dates.
+* Time adjustments such as `+1s` or `+3m`.
+* Helpful warning messages.
+* Detailed information about internal media dates and Android file dates.
+
+You can also control filename lengths and how many preview cards appear. These settings never exclude files from the actual export.
+
+
+
+### 🔐 Privacy \& Metadata
+
+Date Resolver works **100% offline** and requests zero internet permissions.
+
+* No ads, analytics, accounts, tracking, or cloud sync.
+* **Preserve GPS Location:** OFF by default. Enable it to keep available location information.
+* **Preserve Photo Details:** ON by default. Keeps available camera brand, model, lens, ISO, and shutter information.
+
+
+
+### ⚙️ Other Useful Features
+
+* Remembers your settings after restarting the app.
+* Saves up to 6 recent destination folders.
+* Processes large photos one at a time to reduce memory pressure.
+* Provides an **Export Audit** showing Succeeded, Warnings, and Failed counts.
+* Includes an **Open Gallery** button after exporting.
+
+
+
+## 📲 Installation
+
+1. Visit the [**GitHub Releases**](../../releases) page.
+2. Download `app-release.apk`.
+3. Open the downloaded APK on Android 13 or later.
+4. Allow installation from unknown sources if Android asks.
+5. Install and open Date Resolver.
+
+
+
+## 🚀 How to Use
+
+Just follow five simple steps:
+
+1. **Add Media:** Share files, select a folder, or choose individual files.
+2. **Adjust Settings:** Choose your timeline settings, output format, and destination folder. Beginners are recommended to keep the default timeline values.
+3. **Preview:** Tap **Review Dry Run** and check the changes.
+4. **Export:** Tap **Approve Export** to save your corrected copies.
+5. **Finish:** Check the results and tap **Open Gallery** or **Done**.
+
+Your original files remain untouched!
+
+\---
+
+## 💜 About Date Resolver
+
+Date Resolver was created to solve one simple but frustrating problem: **keeping downloaded and transferred photos and videos in the correct order.**
+
+Whether you're collecting anime images, saving memes, organizing photography, or transferring media to your PC, Date Resolver helps restore order to your collection.
+
+**Your media, back in the right order.** 💜
+
