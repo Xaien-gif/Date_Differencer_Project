@@ -2,34 +2,41 @@
 
 Work advances ONLY when a chat's "Done When" check passes.
 
-## V1: Core Image Chronology Fixer (6 Chats) — [100% COMPLETE]
-- [x] **Chat 1 — Zone 1 (Pure Dart Logic):** Sorter, calculator, collision resolver. **FROZEN.**
-- [x] **Chat 2 — Zone 2A (Kotlin Intake & Resolution):** Share receiver + 3-tier resolver. **FROZEN.**
-- [x] **Chat 3 — Zone 2B (Kotlin Export & EXIF Safety):** Exporter + ExifWriter. **FROZEN.**
-- [x] **Chat 4 — Zone 3A (Flutter Bridge & Home):** Bridge client + Home screen. **FROZEN.**
-- [x] **Chat 5 — Zone 3B (Preview & Audit UI):** Dry Run + Export Audit. **FROZEN.**
-- [x] **Chat 6 — V1 Device Lock:** Infinix Smart 8 batch tests passed. Backup tag **`v1-working`** saved. **FROZEN.**
-- [x] **V1 Polish:** Chat 8 Solid Explorer outside date fix + Audit Filename fix. Tag **`v1-complete`** saved.
+## V1: Core Image Chronology Fixer (6 Chats) — \[100% COMPLETE]
 
-## V2: Safe Upgrades — [100% COMPLETE at tag `v2-complete`]
-- [ ] ~~**V2.1:** Full SAF Folder Browser (`ACTION_OPEN_DOCUMENT_TREE`).~~ *(DEFERRED to V3.3)*
-- [x] **V2.2:** Preserve GPS (On/Off) toggle + Custom typed timing numbers. **FROZEN.**
-- [x] **V2.3:** PNG & Keep Original Format export options + JPG Quality slider (1–100, default 90). **FROZEN.**
-- [x] **V2.4:** Settings persistence across restarts + honest interrupted-batch notice + truthful audit summary. **FROZEN.**
-- [x] **V2.5:** Video support (lossless copy + MP4 `CreateDate` UTC box patcher + read-back). **FROZEN at `v2-complete`.**
-- [x] **V2.6:** Display limiters (Phase C) + preview card redesign (stem limiter + 2-col grid). **FROZEN.**
+* \[x] **Chat 1 — Zone 1 (Pure Dart Logic):** Sorter, calculator, collision resolver. **FROZEN.**
+* \[x] **Chat 2 — Zone 2A (Kotlin Intake \& Resolution):** Share receiver + 3-tier resolver. **FROZEN.**
+* \[x] **Chat 3 — Zone 2B (Kotlin Export \& EXIF Safety):** Exporter + ExifWriter. **FROZEN.**
+* \[x] **Chat 4 — Zone 3A (Flutter Bridge \& Home):** Bridge client + Home screen. **FROZEN.**
+* \[x] **Chat 5 — Zone 3B (Preview \& Audit UI):** Dry Run + Export Audit. **FROZEN.**
+* \[x] **Chat 6 — V1 Device Lock:** Infinix Smart 8 batch tests passed. Backup tag **`v1-working`** saved. **FROZEN.**
+* \[x] **V1 Polish:** Chat 8 Solid Explorer outside date fix + Audit Filename fix. Tag **`v1-complete`** saved.
 
-## V3: Pro Ingestion & Preservation (Active Series)
-- [ ] **V3.1 (Metadata Transparency & Photo Details Preservation):**
-  - "Preserve photo details" toggle on Home (Default **ON**): copies camera make, model, lens, ISO, shutter speed, aperture, and focal length into exported JPGs.
-  - Smart EXIF timeline anchoring: use embedded EXIF `DateTimeOriginal` as the source timestamp when present, falling back to MediaStore `DATE_MODIFIED`.
-  - Raw Fields bottom sheet: display "Embedded Media Dates (Inside File)" vs. "Filesystem Dates (Android)".
-  - *Done when:* Sharing camera photos with existing EXIF preserves camera info and anchors to true shoot date on phone.
-- [ ] **V3.2 (Visual Micro-Thumbnails):**
-  - Compact `44dp × 44dp` square micro-thumbnails on Home and Dry Run preview cards for both photos and videos.
-  - Safe memory downsampling (`<= 100px`) and caching to prevent OOM on large batches.
-  - *Done when:* Cards show instant visual thumbnails with zero lag or memory crashes on Infinix Smart 8.
-- [ ] **V3.3 (Inbound Full Folder Ingestion):**
-  - Standalone batch ingestion: "Select Folder to Process" button using SAF `ACTION_OPEN_DOCUMENT_TREE`.
-  - Scans an entire local folder (e.g. `Downloads/` or `Pictures/AnimeBatch/`) and loads all photos/videos directly into the resolver without needing Gallery share.
-  - *Done when:* User selects a local folder and all files inside populate the Dry Run preview list.
+## V2: Safe Upgrades — \[100% COMPLETE at tag `v2-complete`]
+
+* \[ ] <b>~~V2.1:~~</b> ~~Full SAF Folder Browser (`ACTION\\\_OPEN\\\_DOCUMENT\\\_TREE`).~~ *(DEFERRED to V3.3)*
+* \[x] **V2.2:** Preserve GPS (On/Off) toggle + Custom typed timing numbers. **FROZEN.**
+* \[x] **V2.3:** PNG \& Keep Original Format export options + JPG Quality slider (1–100, default 90). **FROZEN.**
+* \[x] **V2.4:** Settings persistence across restarts + honest interrupted-batch notice + truthful audit summary. **FROZEN.**
+* \[x] **V2.5:** Video support (lossless copy + MP4 `CreateDate` UTC box patcher + read-back). **FROZEN at `v2-complete`.**
+* \[x] **V2.6:** Display limiters (Phase C) + preview card redesign (stem limiter + 2-col grid). **FROZEN.**
+
+## V3: Pro Ingestion \& Preservation (Active Series)
+
+* \[x] **V3.1 (Metadata Transparency \& Photo Details Preservation):** **FROZEN.**
+
+  * "Preserve photo details" toggle on Home (Default **ON**): copies camera make, model, lens, ISO, shutter speed, aperture, and focal length into exported JPGs.
+  * Smart EXIF timeline anchoring: use embedded EXIF `DateTimeOriginal` as the source timestamp when present, falling back to MediaStore `DATE\\\_MODIFIED`.
+  * Raw Fields bottom sheet: display "Embedded Media Dates (Inside File)" vs. "Filesystem Dates (Android)", plus "File & Pipeline Details".
+  * *Done when:* Sharing camera photos with existing EXIF preserves camera info and anchors to true shoot date on phone.
+* \[ ] **V3.2 (Visual Micro-Thumbnails):**
+
+  * Compact `44dp × 44dp` square micro-thumbnails on Home and Dry Run preview cards for both photos and videos.
+  * Safe memory downsampling (`<= 100px`) and caching to prevent OOM on large batches.
+  * *Done when:* Cards show instant visual thumbnails with zero lag or memory crashes on Infinix Smart 8.
+* \[ ] **V3.3 (Inbound Full Folder Ingestion):**
+
+  * Standalone batch ingestion: "Select Folder to Process" button using SAF `ACTION\\\_OPEN\\\_DOCUMENT\\\_TREE`.
+  * Scans an entire local folder (e.g. `Downloads/` or `Pictures/AnimeBatch/`) and loads all photos/videos directly into the resolver without needing Gallery share.
+  * *Done when:* User selects a local folder and all files inside populate the Dry Run preview list.
+

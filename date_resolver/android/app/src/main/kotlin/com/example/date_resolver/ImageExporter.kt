@@ -61,9 +61,8 @@ object ImageExporter {
         val targetName = item["targetName"] as? String ?: "export.jpg"
         val originalName = item["originalName"] as? String ?: targetName
         val assignedSec = (item["assignedTimeSec"] as? Number)?.toLong() ?: 0L
-        val preserveGps = (item["preserveGps"] as? Boolean) ?: false
-        val requestedFormat = item["exportFormat"] as? String
-        val jpgQuality = ((item["jpgQuality"] as? Number)?.toInt() ?: 90).coerceIn(1, 100)
+        val preserveGps = (item["preserveGps"] as? Boolean) ?: false; val preservePhotoDetails = (item["preservePhotoDetails"] as? Boolean) ?: true
+        val requestedFormat = item["exportFormat"] as? String; val jpgQuality = ((item["jpgQuality"] as? Number)?.toInt() ?: 90).coerceIn(1, 100)
 
         if (uriStr.isBlank() || assignedSec <= 0L) {
             return ExportFileLog(originalName, targetName, "failed", "ERR_BAD_INPUT", "Missing URI or time")
@@ -92,11 +91,8 @@ object ImageExporter {
             return ExportFileLog(originalName, targetName, "failed", "ERR_EXIF_FAILED", "EXIF write or verify failed")
         }
 
-        if (effective.byteCopy && !preserveGps && effective.tryExif) {
-            ExportFormatHelper.stripGpsBestEffort(tempFile)
-        }
-        // Byte-copies already carry source GPS; only encoded outputs need a copy.
-        val gpsWarning = if (effective.byteCopy) null else GpsExifHelper.copyGpsIfNeeded(resolver, sourceUri, tempFile, preserveGps)
+        // Photo details + GPS finish (GPS stays gated by preserveGps only).
+        val gpsWarning = PhotoDetailsHelper.finishExport(resolver, sourceUri, tempFile, preserveGps, preservePhotoDetails, effective.byteCopy, effective.tryExif)
         return publishToMediaStore(context, folderName, tempFile, originalName, targetName, assignedSec, gpsWarning, effective.mimeType, effective.strictExif)
     }
 

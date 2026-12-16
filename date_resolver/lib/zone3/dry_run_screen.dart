@@ -26,7 +26,7 @@ class DryRunScreen extends StatelessWidget {
   final DisplayLimits displayLimits;
 
   /// V2.2 GPS copy switch from Home (default OFF = strip GPS, V1 behaviour).
-  final bool preserveGps;
+  final bool preserveGps; final bool preservePhotoDetails;
 
   /// V2.3 format/quality from Home (read-only here; change via Back/Edit).
   final ExportFormat exportFormat;
@@ -47,7 +47,7 @@ class DryRunScreen extends StatelessWidget {
     required this.targetFolderName,
     required this.bridge,
     this.displayLimits = const DisplayLimits(),
-    this.preserveGps = false,
+    this.preserveGps = false, this.preservePhotoDetails = true,
     this.exportFormat = ExportFormat.jpg,
     this.jpgQuality = 90,
     this.batchProgressOffset = 0,
@@ -57,7 +57,7 @@ class DryRunScreen extends StatelessWidget {
 
   List<ExportItemRequest> _exportRequests() => exportRequestsFor(
         plan,
-        preserveGps: preserveGps,
+        preserveGps: preserveGps, preservePhotoDetails: preservePhotoDetails,
         exportFormat: exportFormat,
         jpgQuality: jpgQuality,
       );

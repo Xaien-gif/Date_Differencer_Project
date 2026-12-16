@@ -20,7 +20,7 @@ class HomeSettingsState {
   int? customStepSec, customPauseSec, customGapSec;
   List<String> recentFolders = const ['DateResolver'];
   DisplayLimits displayLimits = const DisplayLimits();
-  bool preserveGps = false;
+  bool preserveGps = false; bool preservePhotoDetails = true;
   ExportFormat exportFormat = ExportFormat.jpg;
   int jpgQuality = 90;
 
@@ -31,7 +31,7 @@ class HomeSettingsState {
     stepSec = s.stepSec; pauseSec = s.pauseSec; gapSec = s.gapSec;
     customStepSec = s.customStepSec; customPauseSec = s.customPauseSec;
     customGapSec = s.customGapSec; recentFolders = s.recentFolders;
-    displayLimits = s.displayLimits; preserveGps = s.preserveGps;
+    displayLimits = s.displayLimits; preserveGps = s.preserveGps; preservePhotoDetails = s.preservePhotoDetails;
     exportFormat = s.exportFormat; jpgQuality = s.jpgQuality;
   }
 
@@ -44,7 +44,7 @@ class HomeSettingsState {
       customStepSec: customStepSec, customPauseSec: customPauseSec,
       customGapSec: customGapSec, recentFolders: recentFolders,
       folderName: trimmed.isEmpty ? 'DateResolver' : trimmed,
-      preserveGps: preserveGps, exportFormat: exportFormat, jpgQuality: jpgQuality,
+      preserveGps: preserveGps, preservePhotoDetails: preservePhotoDetails, exportFormat: exportFormat, jpgQuality: jpgQuality,
       filenameLimit: displayLimits.filenameLimit, previewLimit: displayLimits.previewLimit,
       customFilenameLimit: displayLimits.customFilenameLimit,
       customPreviewLimit: displayLimits.customPreviewLimit,

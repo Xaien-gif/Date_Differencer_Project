@@ -26,10 +26,12 @@ Future<void> showPlanCardSheet(
 }
 
 /// Tap-to-inspect sheet: every raw field actually held for one item.
-/// Honest limit: Zone 2 reads no EXIF/GPS tags, so there are no
-/// DateTimeOriginal/GPS values to show; the winning source is
-/// MediaStore `DATE_MODIFIED` (`dateModifiedSec`). Real raw fields
-/// only — never URIs/paths, never faked tags. Full names shown here.
+/// V3.1: Zone 2 also sniffs embedded dates read-only at intake
+/// (EXIF DateTimeOriginal/Date Digitized/GPS stamp for photos, MP4
+/// header Media Created for videos). The timeline anchor is the
+/// embedded DateTimeOriginal when valid, else MediaStore
+/// `DATE_MODIFIED`; filesystem fields below stay untouched. Real
+/// raw fields only — never URIs/paths, never faked tags.
 class PlanCardSheet extends StatelessWidget {
   final int index;
   final DryRunItem item;
@@ -61,6 +63,7 @@ class PlanCardSheet extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: Colors.purple.shade700,
     );
+    Widget section(String title) => Padding(padding: const EdgeInsets.only(top: 10, bottom: 2), child: Text(title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.grey.shade700)));
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -84,24 +87,25 @@ class PlanCardSheet extends StatelessWidget {
             ),
             const Divider(height: 16),
             PlanRow(
-              'Source (MediaStore)',
+              'Timeline anchor',
               formatReadableDate(item.originalTimeSec),
             ),
-            PlanRow('DATE_MODIFIED (sec)', '$modifiedSec'),
             PlanRow(
               'Resolved time',
               formatReadableDate(item.assignedTimeSec),
               bold: true,
               pillText: adj != 0 ? formatAdjustment(adj) : null,
             ),
-            PlanRow(
-              'Source MediaStore ID',
-              resolved?.mediaStoreId?.toString() ?? 'unknown',
-            ),
-            PlanRow('Share order', '${item.incomingOrder}'),
-            PlanRow('Media type', item.isVideo ? 'Video' : 'Image'),
-            PlanRow('Detected format', _hint(resolved)),
-            PlanRow('Animated', '${resolved?.isAnimated ?? false}'),
+            section('Embedded Media Dates (Inside File)'),
+            PlanRow('DateTimeOriginal', formatReadableDate(resolved?.embeddedDateTimeOriginalSec ?? 0)),
+            PlanRow('Date Digitized', formatReadableDate(resolved?.embeddedDateTimeDigitizedSec ?? 0)),
+            PlanRow('GPS Date Stamp', resolved?.embeddedGpsDateStamp ?? 'Unknown'),
+            PlanRow('Media Created', formatReadableDate(resolved?.embeddedMediaCreatedSec ?? 0)),
+            section('Filesystem Dates (Android)'),
+            PlanRow('Date Modified', formatReadableDate(modifiedSec)),
+            PlanRow('Date Added', formatReadableDate(resolved?.dateAddedSec ?? 0)),
+            PlanRow('DATE_MODIFIED (sec)', '$modifiedSec'),
+            section('File & Pipeline Details'),
             PlanRow(
               'Original file',
               breakableFilename(item.originalName),
@@ -112,12 +116,22 @@ class PlanCardSheet extends StatelessWidget {
               breakableFilename(item.targetName),
               valueMaxLines: 2,
             ),
+            PlanRow('Detected format', _hint(resolved)),
+            PlanRow('Media type', item.isVideo ? 'Video' : 'Image'),
+            PlanRow(
+              'Source MediaStore ID',
+              resolved?.mediaStoreId?.toString() ?? 'unknown',
+            ),
+            PlanRow('Share order', '${item.incomingOrder}'),
+            PlanRow('Animated', '${resolved?.isAnimated ?? false}'),
             PlanRow('Warnings', warnings, valueMaxLines: 2),
             const SizedBox(height: 8),
             Text(
-              'Zone 2 returns MediaStore DATE_MODIFIED, MediaStore ID, '
-              'sniffed format, and animated/video flags. Videos export '
-              'losslessly; MP4/MOV outputs get patched header dates.',
+              'Zone 2 returns MediaStore DATE_MODIFIED/DATE_ADDED plus '
+              'sniffed embedded dates (EXIF for photos, MP4 header for '
+              'videos), MediaStore ID, format, and animated/video flags. '
+              'Videos export losslessly; MP4/MOV outputs get patched '
+              'header dates.',
               style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 8),

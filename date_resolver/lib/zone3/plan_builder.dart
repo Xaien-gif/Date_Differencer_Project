@@ -18,7 +18,7 @@ List<DryRunItem> buildPlan(
             incomingOrder: item.incomingOrder,
             uriString: item.uriString,
             originalName: item.originalName,
-            dateModifiedSec: item.dateModifiedSec,
+            dateModifiedSec: item.dateModifiedSec, anchorTimeSec: item.embeddedDateTimeOriginalSec,
             mediaStoreId: item.mediaStoreId,
             realFormatHint: item.realFormatHint,
             isAnimated: item.isAnimated,

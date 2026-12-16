@@ -89,7 +89,7 @@ class BridgeChannelHandler(
 
         executor.execute {
             try {
-                val resolved = VideoIntakeHelper.enrich(appContext, MediaStoreResolver.resolveAll(appContext, snapshot))
+                val resolved = MetadataSniffer.enrich(appContext, VideoIntakeHelper.enrich(appContext, MediaStoreResolver.resolveAll(appContext, snapshot)))
                 mainHandler.post { if (!disposed) result.success(resolved) }
             } catch (oom: OutOfMemoryError) {
                 mainHandler.post {

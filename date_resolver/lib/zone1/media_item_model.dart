@@ -65,6 +65,7 @@ class MediaItemInput {
   final String uriString;
   final String originalName;
   final int dateModifiedSec;
+  final int? anchorTimeSec;
   final int? mediaStoreId;
   final String? realFormatHint;
   final bool isAnimated;
@@ -75,11 +76,16 @@ class MediaItemInput {
     required this.uriString,
     required this.originalName,
     required this.dateModifiedSec,
+    this.anchorTimeSec,
     this.mediaStoreId,
     this.realFormatHint,
     this.isAnimated = false,
     this.isVideo = false,
   });
+
+  /// Winning timeline time: embedded anchor when present, else the
+  /// untouched filesystem/MediaStore modified time.
+  int get effectiveTimeSec => anchorTimeSec ?? dateModifiedSec;
 }
 
 /// Dry Run output item produced by Zone 1 for preview and export approval.

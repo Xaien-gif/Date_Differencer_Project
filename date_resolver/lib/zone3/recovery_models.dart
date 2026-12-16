@@ -24,7 +24,7 @@ class AppSettings {
   final int? customStepSec, customPauseSec, customGapSec;
   final String folderName;
   final List<String> recentFolders;
-  final bool preserveGps;
+  final bool preserveGps; final bool preservePhotoDetails;
   final ExportFormat exportFormat;
   final int jpgQuality;
   final int? filenameLimit, previewLimit, customFilenameLimit, customPreviewLimit;
@@ -33,7 +33,7 @@ class AppSettings {
     this.stepSec = 1, this.pauseSec = 30, this.gapSec = 180,
     this.customStepSec, this.customPauseSec, this.customGapSec,
     this.folderName = 'DateResolver', this.recentFolders = const ['DateResolver'],
-    this.preserveGps = false, this.exportFormat = ExportFormat.jpg, this.jpgQuality = 90,
+    this.preserveGps = false, this.preservePhotoDetails = true, this.exportFormat = ExportFormat.jpg, this.jpgQuality = 90,
     this.filenameLimit, this.previewLimit,
     this.customFilenameLimit, this.customPreviewLimit,
   });
@@ -49,7 +49,7 @@ class AppSettings {
         'stepSec': stepSec, 'pauseSec': pauseSec, 'gapSec': gapSec,
         'customStepSec': customStepSec, 'customPauseSec': customPauseSec,
         'customGapSec': customGapSec, 'folderName': folderName,
-        'recentFolders': recentFolders, 'preserveGps': preserveGps,
+        'recentFolders': recentFolders, 'preserveGps': preserveGps, 'preservePhotoDetails': preservePhotoDetails,
         'exportFormat': exportFormat.wireName, 'jpgQuality': jpgQuality,
         'filenameLimit': filenameLimit, 'previewLimit': previewLimit,
         'customFilenameLimit': customFilenameLimit, 'customPreviewLimit': customPreviewLimit,
@@ -75,7 +75,7 @@ class AppSettings {
       customGapSec: _optInt(m['customGapSec'], 0, 86400),
       folderName: folder.isEmpty ? 'DateResolver' : folder,
       recentFolders: recents.isEmpty ? const ['DateResolver'] : recents,
-      preserveGps: m['preserveGps'] == true,
+      preserveGps: m['preserveGps'] == true, preservePhotoDetails: m['preservePhotoDetails'] != false,
       exportFormat: ExportFormat.fromWire(m['exportFormat']),
       jpgQuality: _intOr(m['jpgQuality'], 90, 1, 100),
       filenameLimit: _optInt(m['filenameLimit'], 1, 9999),
@@ -137,6 +137,8 @@ Map<String, Object?> resolvedToMap(ResolvedMediaItem r) => {
       'originalName': r.originalName, 'dateModifiedSec': r.dateModifiedSec,
       'mediaStoreId': r.mediaStoreId, 'realFormatHint': r.realFormatHint,
       'isAnimated': r.isAnimated, 'isVideo': r.isVideo,
+      'embeddedDateTimeOriginalSec': r.embeddedDateTimeOriginalSec, 'embeddedDateTimeDigitizedSec': r.embeddedDateTimeDigitizedSec,
+      'embeddedGpsDateStamp': r.embeddedGpsDateStamp, 'embeddedMediaCreatedSec': r.embeddedMediaCreatedSec, 'dateAddedSec': r.dateAddedSec,
     };
 
 ResolvedMediaItem? resolvedFromOrNull(Object? raw, int fallbackOrder) {
@@ -154,7 +156,8 @@ ResolvedMediaItem? resolvedFromOrNull(Object? raw, int fallbackOrder) {
     dateModifiedSec: _intOr(m['dateModifiedSec'], 0, 0, 1 << 40),
     mediaStoreId: _optInt(m['mediaStoreId'], 0, 1 << 40),
     realFormatHint: m['realFormatHint'] as String?,
-    isAnimated: m['isAnimated'] == true,
-    isVideo: m['isVideo'] == true,
+    isAnimated: m['isAnimated'] == true, isVideo: m['isVideo'] == true,
+    embeddedDateTimeOriginalSec: _optInt(m['embeddedDateTimeOriginalSec'], 0, 1 << 40), embeddedDateTimeDigitizedSec: _optInt(m['embeddedDateTimeDigitizedSec'], 0, 1 << 40),
+    embeddedGpsDateStamp: m['embeddedGpsDateStamp'] as String?, embeddedMediaCreatedSec: _optInt(m['embeddedMediaCreatedSec'], 0, 1 << 40), dateAddedSec: _optInt(m['dateAddedSec'], 0, 1 << 40),
   );
 }

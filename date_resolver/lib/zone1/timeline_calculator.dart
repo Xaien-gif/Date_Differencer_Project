@@ -24,7 +24,7 @@ class TimelineCalculator {
 
     for (var i = 0; i < sortedItems.length; i++) {
       final item = sortedItems[i];
-      final currentOriginalTime = item.dateModifiedSec;
+      final currentOriginalTime = item.effectiveTimeSec;
       final badges = _baseFormatBadges(item, exportFormat);
 
       if (currentOriginalTime <= 0) {

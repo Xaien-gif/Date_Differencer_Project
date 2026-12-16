@@ -13,6 +13,7 @@ import 'home_recovery.dart';
 import 'home_review.dart';
 import 'plan_builder.dart';
 import 'preserve_gps_toggle.dart';
+import 'preserve_photo_details_toggle.dart';
 import 'recovery_store.dart';
 import 'timeline_preset_controls.dart';
 
@@ -98,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Home -> Dry Run (writes nothing; logic in home_review.dart).
   Future<void> _reviewPlan() => reviewPlan(context, plan: _plan, settings: _s.timeline,
       resolvedItems: _items, folderText: _folderController.text, bridge: _bridge,
-      displayLimits: _s.displayLimits, preserveGps: _s.preserveGps,
+      displayLimits: _s.displayLimits, preserveGps: _s.preserveGps, preservePhotoDetails: _s.preservePhotoDetails,
       exportFormat: _s.exportFormat, jpgQuality: _s.jpgQuality,
       onFolder: _addRecentFolder, onExported: _clearAfterExport,
       batchSettings: _s.snapshot(_folderController.text), recoveryStore: _store);
@@ -132,6 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onCustomGapChanged: (v) => _s.customGapSec = v,
               ),
               PreserveGpsToggle(value: _s.preserveGps, onChanged: (v) { setState(() => _s.preserveGps = v); _saveSettings(); }),
+              PreservePhotoDetailsToggle(value: _s.preservePhotoDetails, onChanged: (v) { setState(() => _s.preservePhotoDetails = v); _saveSettings(); }),
               ExportFormatSelector(
                 format: _s.exportFormat, quality: _s.jpgQuality, hasJpgOriginal: batchHasJpgOriginal(_items),
                 onFormatChanged: (v) => _applySetting(() => _s.exportFormat = v),

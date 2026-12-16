@@ -2,25 +2,26 @@
 
 ## Current Status
 - **Project:** Date Resolver (V1 & V2 Complete + **V3 Track Active**)
-- **Active Milestone:** **V3.1 (Metadata Transparency & Photo Details Preservation)**
+- **Active Milestone:** **V3.1 (Metadata Transparency & Photo Details Preservation) — COMPLETE & FROZEN** (phone-verified on Infinix Smart 8, 2026-12-16). Next: V3.2.
 - **Baseline Checkpoints:** V1 frozen at `v1-complete` (`5dc34f7`), V2 frozen at `v2-complete` (`a0037fb`).
-- **Next Single Task:** Build **V3.1** — "Preserve photo details" toggle (default ON), smart EXIF `DateTimeOriginal` timeline anchoring, and Embedded vs. Filesystem dates split in Raw Fields sheet.
+- **Next Single Task:** Build **V3.2 (Visual Micro-Thumbnails)** — compact `44dp × 44dp` square micro-thumbnails on Home and Dry Run preview cards for photos and videos, safe downsampling (`<= 100px`) + caching.
 
 ## Active Contracts
 - **MethodChannel:** `com.example.date_resolver/bridge`
 - **Bridge methods:** `ping`, `hasPendingSharedItems`, `getPendingSharedItems`, `exportItems`, `exitToHome`, `openGallery`
 - **Callbacks:** `onSharedMediaReady` (count), `onExportProgress` (current, total)
-- **Export contract:** `{targetFolderName, items:[{uriString, originalName, targetName, assignedTimeSec, preserveGps, exportFormat, jpgQuality, isVideo}]}` *(V3.1 will add `preservePhotoDetails` + intake embedded dates).*
+- **Export contract:** `{targetFolderName, items:[{uriString, originalName, targetName, assignedTimeSec, preserveGps, preservePhotoDetails, exportFormat, jpgQuality, isVideo}]}` *(V3.1 added `preservePhotoDetails` (default ON, independent of GPS) + intake embedded dates).*
+- **Intake contract (V3.1):** resolved items also carry `embeddedDateTimeOriginalSec`, `embeddedDateTimeDigitizedSec`, `embeddedGpsDateStamp` (raw string), `embeddedMediaCreatedSec`, `dateAddedSec` (sniffed read-only by `MetadataSniffer`; photos-only anchoring via `effectiveTimeSec = anchorTimeSec ?? dateModifiedSec`, filesystem `DATE_MODIFIED` never overwritten).
 - **Safety laws:** Originals strictly read-only; never write files before Approve; never log full private paths/URIs; all source files `<= 170` lines.
 
 ## Frozen Files
-Verified at `v2-complete` (total lines incl. blanks; all `<= 170` except `MediaStoreResolver.kt` at 188 ⚠️). Do not touch without owner approval + Rule 6 root-cause first.
+Verified at `v2-complete`; **V3.1 files re-verified & FROZEN 2026-12-16** (total lines incl. blanks; all `<= 170`, V3.1 max 164, except `MediaStoreResolver.kt` at 188 ⚠️ — intentionally untouched by V3.1). Do not touch without owner approval + Rule 6 root-cause first.
 
 | File | Lines | File | Lines |
 |---|---|---|---|
-| `lib/zone1/media_item_model.dart` | 128 | `lib/zone3/timeline_preset_controls.dart` | 170 |
-| `lib/zone1/timeline_sorter.dart` | 28 | `lib/zone3/dry_run_screen.dart` | 154 |
-| `lib/zone1/timeline_calculator.dart` | 124 | `lib/zone3/audit_screen.dart` | 170 |
+| `lib/zone1/media_item_model.dart` | 134 ⭐V3.1 | `lib/zone3/timeline_preset_controls.dart` | 170 |
+| `lib/zone1/timeline_sorter.dart` | 28 ⭐V3.1 | `lib/zone3/dry_run_screen.dart` | 154 ⭐V3.1 |
+| `lib/zone1/timeline_calculator.dart` | 124 ⭐V3.1 | `lib/zone3/audit_screen.dart` | 170 |
 | `lib/zone1/collision_resolver.dart` | 88 | `lib/zone3/audit_summary.dart` | 167 |
 | `lib/zone1/export_format.dart` | 110 | `lib/zone3/audit_file_list.dart` | 74 |
 | `android/.../AndroidManifest.xml` | 48 | `lib/zone3/audit_file_card.dart` | 169 |
@@ -30,30 +31,34 @@ Verified at `v2-complete` (total lines incl. blanks; all `<= 170` except `MediaS
 | `android/.../ExifWriter.kt` | 109 | `lib/zone3/display_limit_controls.dart` | 164 |
 | `android/.../FileTimeHelper.kt` | 82 | `lib/zone3/limiter_row.dart` | 96 |
 | `android/.../ImageDecodeHelper.kt` | 119 | `lib/zone3/plan_card.dart` | 162 |
-| `android/.../BridgeChannelHandler.kt` | 160 | `lib/zone3/plan_card_badges.dart` | 36 |
+| `android/.../BridgeChannelHandler.kt` | 160 ⭐V3.1 | `lib/zone3/plan_card_badges.dart` | 36 |
 | `android/.../Mp4BoxDatePatcher.kt` | 165 | `lib/zone3/plan_card_grid.dart` | 112 |
 | `android/.../VideoExporter.kt` | 143 | `lib/zone3/plan_time_row.dart` | 93 |
-| `android/.../VideoFormatClassifier.kt` | 81 | `lib/zone3/plan_card_sheet.dart` | 136 |
+| `android/.../VideoFormatClassifier.kt` | 81 | `lib/zone3/plan_card_sheet.dart` | 150 ⭐V3.1 |
 | `android/.../VideoIntakeHelper.kt` | 89 | `lib/zone3/plan_detail_row.dart` | 123 |
 | `android/.../MixedExportRunner.kt` | 51 | `lib/zone3/plan_display_format.dart` | 99 |
 | `android/.../MainActivity.kt` | 46 | `lib/zone3/custom_timing_dialog.dart` | 90 |
-| `android/.../ImageExporter.kt` | 168 | `lib/zone3/preserve_gps_toggle.dart` | 56 |
+| `android/.../ImageExporter.kt` | 164 ⭐V3.1 | `lib/zone3/preserve_gps_toggle.dart` | 56 |
 | `android/.../GpsExifHelper.kt` | 86 | `lib/zone3/export_format_selector.dart` | 149 |
-| `android/.../ExportFormatHelper.kt` | 166 | `lib/zone3/home_review.dart` | 68 |
+| `android/.../ExportFormatHelper.kt` | 166 | `lib/zone3/home_review.dart` | 68 ⭐V3.1 |
 | `lib/main.dart` | 17 | `lib/zone3/quality_slider.dart` | 105 |
-| `lib/zone3/bridge_client.dart` | 127 | `lib/zone3/recovery_models.dart` | 160 |
-| `lib/zone3/bridge_models.dart` | 162 | `lib/zone3/recovery_store.dart` | 94 |
-| `lib/zone3/preset_selector.dart` | 60 | `lib/zone3/home_recovery.dart` | 82 |
-| `lib/zone3/home_screen.dart` | 158 | `lib/zone3/recovery_prompt.dart` | 31 |
+| `lib/zone3/bridge_client.dart` | 127 | `lib/zone3/recovery_models.dart` | 163 ⭐V3.1 |
+| `lib/zone3/bridge_models.dart` | 164 ⭐V3.1 | `lib/zone3/recovery_store.dart` | 94 |
+| `lib/zone3/preset_selector.dart` | 60 | `lib/zone3/home_recovery.dart` | 82 ⭐V3.1 |
+| `lib/zone3/home_screen.dart` | 160 ⭐V3.1 | `lib/zone3/recovery_prompt.dart` | 31 |
 | `lib/zone3/plan_list.dart` | 59 | `lib/zone3/audit_error_result.dart` | 23 |
 | `lib/zone3/home_plan_section.dart` | 67 | `lib/zone3/dry_run_preview_hint.dart` | 34 |
-| `lib/zone3/plan_builder.dart` | 36 | `lib/zone3/folder_input.dart` | 60 |
+| `lib/zone3/plan_builder.dart` | 36 ⭐V3.1 | `lib/zone3/folder_input.dart` | 60 |
+| `lib/zone3/preserve_photo_details_toggle.dart` | 58 ⭐V3.1 NEW | `android/.../ExifDateParser.kt` | 60 ⭐V3.1 NEW |
+| `android/.../PhotoDetailsHelper.kt` | 113 ⭐V3.1 NEW | `android/.../MetadataSniffer.kt` | 109 ⭐V3.1 NEW |
+| `android/.../Mp4CreationSniffer.kt` | 87 ⭐V3.1 NEW | | |
 
-All V2 test files (`v22_*`, `v23_*`, `v24_*`, `v25_*`, `VideoFormatClassifierTest.kt`, `Mp4BoxDatePatcherTest.kt`) `<= 170`; legacy `zone3b_test.dart` (355).
+All V2 test files (`v22_*`, `v23_*`, `v24_*`, `v25_*`, `VideoFormatClassifierTest.kt`, `Mp4BoxDatePatcherTest.kt`) `<= 170`; legacy `zone3b_test.dart` (355). V3.1 tests (`v31_anchor_test.dart` 63, `v31_photo_details_test.dart` 148, `ExifDateParserTest.kt` 57) `<= 170` ⭐FROZEN.
 
 ## Session Updates
+- **V3.1 (2026-12-16) — COMPLETE & FROZEN:** "Preserve photo details" toggle (default ON, persisted, strictly independent of GPS — whitelist never copies GPS/dates/orientation/serials); smart EXIF `DateTimeOriginal` anchoring (`effectiveTimeSec = anchorTimeSec ?? dateModifiedSec`, photos only, `DATE_MODIFIED` untouched); read-only intake sniffing (`MetadataSniffer` EXIF + `Mp4CreationSniffer` mvhd via seekable descriptor); Raw Fields sheet reorganized into 3 sections (Embedded / Filesystem / File & Pipeline Details). Verified: analyze clean, 117 Dart tests + 13 Kotlin tests pass, debug APK built, **phone-verified on Infinix Smart 8**. All V3.1 files `<= 170` (max 164) and FROZEN.
 - **V3.0 (2026-12-16) — DOCS INITIALIZATION:** Initialized V3 Series (`V3.1`–`V3.3`), locked V3 product decisions, archived V2 history to `HISTORY_V2.md`, and slimmed `HANDOFF.md`. Ready for `V3.1`.
 - [V1 history archived in `HISTORY_V1.md`; V2 history archived in `HISTORY_V2.md` — do not read without owner permission].
 
 ## Next Single Task
-**Build V3.1: Metadata Transparency & Photo Details Preservation** (toggle default ON, EXIF `DateTimeOriginal` anchor, Raw Fields embedded vs. filesystem split).
+**Build V3.2: Visual Micro-Thumbnails** (compact `44dp × 44dp` square micro-thumbnails on Home and Dry Run preview cards for photos and videos; safe downsampling `<= 100px` + caching, zero OOM/lag on Infinix Smart 8).

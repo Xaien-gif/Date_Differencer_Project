@@ -15,7 +15,7 @@ class TimelineSorter {
   }
 
   static int _compare(MediaItemInput a, MediaItemInput b) {
-    final dateCmp = a.dateModifiedSec.compareTo(b.dateModifiedSec);
+    final dateCmp = a.effectiveTimeSec.compareTo(b.effectiveTimeSec);
     if (dateCmp != 0) return dateCmp;
 
     if (a.mediaStoreId != null && b.mediaStoreId != null) {

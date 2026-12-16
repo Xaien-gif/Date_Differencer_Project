@@ -14,16 +14,17 @@ class ResolvedMediaItem {
   final String? realFormatHint;
   final bool isAnimated;
   final bool isVideo;
+  // V3.1 sniffed embedded/filesystem dates (null = not present).
+  final int? embeddedDateTimeOriginalSec; final int? embeddedDateTimeDigitizedSec;
+  final String? embeddedGpsDateStamp; final int? embeddedMediaCreatedSec; final int? dateAddedSec;
 
   const ResolvedMediaItem({
     required this.incomingOrder,
     required this.uriString,
     required this.originalName,
     required this.dateModifiedSec,
-    this.mediaStoreId,
-    this.realFormatHint,
-    this.isAnimated = false,
-    this.isVideo = false,
+    this.mediaStoreId, this.realFormatHint, this.isAnimated = false, this.isVideo = false,
+    this.embeddedDateTimeOriginalSec, this.embeddedDateTimeDigitizedSec, this.embeddedGpsDateStamp, this.embeddedMediaCreatedSec, this.dateAddedSec,
   });
 
   factory ResolvedMediaItem.fromMap(Map<String, dynamic> m) => ResolvedMediaItem(
@@ -33,8 +34,8 @@ class ResolvedMediaItem {
         dateModifiedSec: (m['dateModifiedSec'] as num).toInt(),
         mediaStoreId: (m['mediaStoreId'] as num?)?.toInt(),
         realFormatHint: m['realFormatHint'] as String?,
-        isAnimated: (m['isAnimated'] as bool?) ?? false,
-        isVideo: (m['isVideo'] as bool?) ?? false,
+        isAnimated: (m['isAnimated'] as bool?) ?? false, isVideo: (m['isVideo'] as bool?) ?? false,
+        embeddedDateTimeOriginalSec: (m['embeddedDateTimeOriginalSec'] as num?)?.toInt(), embeddedDateTimeDigitizedSec: (m['embeddedDateTimeDigitizedSec'] as num?)?.toInt(), embeddedGpsDateStamp: m['embeddedGpsDateStamp'] as String?, embeddedMediaCreatedSec: (m['embeddedMediaCreatedSec'] as num?)?.toInt(), dateAddedSec: (m['dateAddedSec'] as num?)?.toInt(),
       );
 }
 
@@ -47,6 +48,8 @@ class ExportItemRequest {
 
   /// V2.2: when true, Zone 2 copies any GPS EXIF present on the source.
   /// Defaults to false (V1 privacy default: GPS stripped).
+  /// V3.1: preservePhotoDetails (default true) copies camera/shot EXIF
+  /// only — never GPS; GPS stays governed solely by preserveGps above.
   final bool preserveGps;
 
   /// V2.3: target encoding sent to Zone 2. Defaults to JPG (V1 behaviour);
@@ -54,7 +57,7 @@ class ExportItemRequest {
   final ExportFormat exportFormat;
 
   /// V2.3: JPG quality 1-100 (default 90). Ignored for lossless outputs.
-  final int jpgQuality;
+  final int jpgQuality; final bool preservePhotoDetails;
 
   /// V2.5: true routes this item to the lossless video exporter.
   final bool isVideo;
@@ -64,7 +67,7 @@ class ExportItemRequest {
     required this.originalName,
     required this.targetName,
     required this.assignedTimeSec,
-    this.preserveGps = false,
+    this.preserveGps = false, this.preservePhotoDetails = true,
     this.exportFormat = ExportFormat.jpg,
     this.jpgQuality = 90,
     this.isVideo = false,
@@ -78,7 +81,7 @@ class ExportItemRequest {
     'preserveGps': preserveGps,
     'exportFormat': exportFormat.wireName,
     'jpgQuality': jpgQuality.clamp(1, 100),
-    'isVideo': isVideo,
+    'isVideo': isVideo, 'preservePhotoDetails': preservePhotoDetails,
   };
 }
 
@@ -86,8 +89,7 @@ class ExportItemRequest {
 /// Pure mapping — Dry Run stays a thin Approve gate.
 List<ExportItemRequest> exportRequestsFor(
   List<DryRunItem> plan, {
-  bool preserveGps = false,
-  ExportFormat exportFormat = ExportFormat.jpg,
+  bool preserveGps = false, bool preservePhotoDetails = true, ExportFormat exportFormat = ExportFormat.jpg,
   int jpgQuality = 90,
 }) => plan
     .map(
@@ -96,7 +98,7 @@ List<ExportItemRequest> exportRequestsFor(
         originalName: item.originalName,
         targetName: item.targetName,
         assignedTimeSec: item.assignedTimeSec,
-        preserveGps: preserveGps,
+        preserveGps: preserveGps, preservePhotoDetails: preservePhotoDetails,
         exportFormat: exportFormat,
         jpgQuality: jpgQuality,
         isVideo: item.isVideo,

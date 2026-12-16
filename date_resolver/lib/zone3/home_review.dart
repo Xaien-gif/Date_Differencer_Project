@@ -26,7 +26,7 @@ Future<void> reviewPlan(
   required String folderText,
   required BridgeClient bridge,
   required DisplayLimits displayLimits,
-  required bool preserveGps,
+  required bool preserveGps, bool preservePhotoDetails = true,
   required ExportFormat exportFormat,
   required int jpgQuality,
   required ValueChanged<String> onFolder,
@@ -52,7 +52,7 @@ Future<void> reviewPlan(
         targetFolderName: folder,
         bridge: bridge,
         displayLimits: displayLimits,
-        preserveGps: preserveGps,
+        preserveGps: preserveGps, preservePhotoDetails: preservePhotoDetails,
         exportFormat: exportFormat,
         jpgQuality: jpgQuality,
         onBatchProgress: recoveryStore == null
