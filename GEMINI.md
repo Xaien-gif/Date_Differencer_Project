@@ -22,16 +22,16 @@ Follow these **7 Project Rules** strictly. Write explanations in plain English.
 - **Memory & Battery Guard:** Process one image at a time, recycle bitmaps immediately, downsample oversized images to prevent `OutOfMemoryError`, and show active foreground progress so XOS 13 does not kill jobs silently.
 - **No Fake Results:** Never claim a feature works until its matching test runs and passes. If two documents disagree, STOP and ask the owner before coding.
 
-## Commit Naming (V2 Onward Only)
-- **V2 onward only** — all old V1 commit messages stay untouched exactly as-is; never rename or rewrite them.
-- Use a clean, consistent, readable format for every V2+ commit: `V2.x (<Short Topic>): <clear plain-English summary>`
-- Examples: `V2.0 (Safety): tighten EXIF verification and OOM guard` · `V2.2 (GPS & Timers): add Preserve GPS toggle and custom timers`
+## Commit Naming (V2 & V3 Onward)
+- **V2 & V3 onward only** — all old V1 commit messages stay untouched exactly as-is; never rename or rewrite them.
+- Use a clean, consistent format: `V3.x (<Short Topic>): <clear plain-English summary>`
+- Examples: `V3.0 (Docs): initialize V3 Series roadmap and decisions` · `V3.1 (Metadata): preserve photo details and raw fields split`
 
 ## File Map (Where Truth Lives)
-*(Note: The 4 rulebook files below live inside `RuleBook Folder/`.)*
+*(Note: The rulebook files below live inside `RuleBook Folder/`.)*
 - `GEMINI.md` — Rules and safety laws (read every session).
 - `RuleBook Folder/HANDOFF.md` — Current checkpoint and today's task (read & update every session).
 - `RuleBook Folder/ARCHITECTURE.md` — Module map, exact timeline formula, and zone contracts (read when wiring or starting a zone).
 - `RuleBook Folder/DECISIONS.md` — Permanent locked scope and edge-case rules (check before proposing changes).
-- `RuleBook Folder/ROADMAP.md` — 6-chat V1 plan and V2 upgrade list.
-- **STRICT RULE:** DO NOT read `RuleBook Folder/HISTORY_V1.md` during session intake. It is an archive file only. Never inspect it unless the owner gives explicit permission.
+- `RuleBook Folder/ROADMAP.md` — V1, V2, and V3 milestone plans.
+- **STRICT ARCHIVE RULE:** DO NOT read `RuleBook Folder/HISTORY_V1.md` or `RuleBook Folder/HISTORY_V2.md` during session intake. They are archive files only. Never inspect them unless the owner gives explicit permission.

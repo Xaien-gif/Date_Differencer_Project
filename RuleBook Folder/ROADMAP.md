@@ -2,24 +2,34 @@
 
 Work advances ONLY when a chat's "Done When" check passes.
 
-## V1: Core Image Chronology Fixer (6 Chats)
-- [x] **Chat 1 — Zone 1 (Pure Dart Logic):** Build `media_item_model`, `timeline_sorter`, `timeline_calculator`, `collision_resolver` + unit tests.
-  - *Done when:* `flutter test` proves burst tie-breaking, Batch Gap `3:00:50 → 3:03:50`, `0`-date fallback, and duplicate naming. **Freeze Zone 1.**
-- [x] **Chat 2 — Zone 2A (Kotlin Intake & Resolution):** Build `share_receiver` + `mediastore_resolver` (3-tier lookup) + basic `MethodChannel` test hook.
-  - *Done when:* Sharing 1 image and multiple mixed images delivers real names, `dateModifiedSec`, and `_ID` clues cleanly.
-- [x] **Chat 3 — Zone 2B (Kotlin Export & EXIF Safety):** Build `image_exporter` + `exif_writer` (`IS_PENDING`, real-byte WEBP→JPG decode, memory recycling, EXIF write + read-back verify, URI re-check).
-  - *Done when:* Misnamed WEBP exports as real JPG in `Pictures/<Folder>/` with verified EXIF dates and zero crashes. **Freeze Zone 2.**
-- [x] **Chat 4 — Zone 3A (Flutter Bridge & Home):** Build `bridge_client` + `home_screen` (waiting state, preset chips, custom subfolder name + recent chips).
-  - *Done when:* App receives Share intent cleanly and passes timing settings + folder name.
-- [x] **Chat 5 — Zone 3B (Preview & Audit UI):** Build `dry_run_screen` + `audit_screen` (warning badges, Approve gate, progress display, Copy Log).
-  - *Done when:* Dry Run writes 0 files before Approve, Approve writes & verifies batch, Audit shows exact counts. **Freeze Zone 3.**
-- [x] **Chat 6 — V1 Device Lock:** Real-device test on Infinix Smart 8 (burst WEBP + disguised JPG + corrupt file test → copy `Pictures/<Folder>/` to Windows and confirm viewing order). **Passed on device 2026-12-15** (owner side-by-side compare: burst anime sequence sorted correctly); backup `v1-working` saved, **V1 Frozen**.
-  - *Done when:* All tests pass. Save backup **`v1-working`** and **Freeze V1.**
+## V1: Core Image Chronology Fixer (6 Chats) — [100% COMPLETE]
+- [x] **Chat 1 — Zone 1 (Pure Dart Logic):** Sorter, calculator, collision resolver. **FROZEN.**
+- [x] **Chat 2 — Zone 2A (Kotlin Intake & Resolution):** Share receiver + 3-tier resolver. **FROZEN.**
+- [x] **Chat 3 — Zone 2B (Kotlin Export & EXIF Safety):** Exporter + ExifWriter. **FROZEN.**
+- [x] **Chat 4 — Zone 3A (Flutter Bridge & Home):** Bridge client + Home screen. **FROZEN.**
+- [x] **Chat 5 — Zone 3B (Preview & Audit UI):** Dry Run + Export Audit. **FROZEN.**
+- [x] **Chat 6 — V1 Device Lock:** Infinix Smart 8 batch tests passed. Backup tag **`v1-working`** saved. **FROZEN.**
+- [x] **V1 Polish:** Chat 8 Solid Explorer outside date fix + Audit Filename fix. Tag **`v1-complete`** saved.
 
-## V2: Safe Upgrades (One Piece at a Time After `v1-working`)
-- [ ] ~~**V2.1:** Full SAF Folder Browser (`ACTION_OPEN_DOCUMENT_TREE`).~~ *(DEFERRED — Keep for later, skipped for now)*
-- [x] **V2.2:** Preserve GPS (On/Off) toggle + Custom typed timing numbers. *Device-proven + frozen 2026-12-15 (owner phone test clean).*
-- [x] **V2.3:** PNG & Keep Original Format export options + JPG Quality slider. *Device-proven + frozen 2026-12-16 (owner phone test clean).*
-- [x] **V2.4:** Settings persistence across restarts + honest interrupted-batch notice + truthful audit summary. *Device-proven + frozen 2026-12-16 (owner phone test clean).*
-- [x] **V2.5:** Video support (only after proving real MP4 `CreateDate` UTC writing & read-back). *Device-proven + frozen 2026-12-16 (owner Infinix Smart 8 test clean: clean MP4 export, no corruption, identical byte size, Solid Explorer shows assigned date). **V2 Track 100% COMPLETE** at tag `v2-complete`; V2.1 remains deferred.*
-- [ ] **V2.6:** Display limiters (Phase C) + preview card redesign — filename stem limiter 5/7/10/15+Custom+Full (extension intact, display-only), preview limiter 5/7/15/20+Custom+Full, cleaner shorter Dry Run/Home cards. *Built out of order at owner request 2026-12-15 (before V2.1–V2.5); tick + freeze only after device proof.*
+## V2: Safe Upgrades — [100% COMPLETE at tag `v2-complete`]
+- [ ] ~~**V2.1:** Full SAF Folder Browser (`ACTION_OPEN_DOCUMENT_TREE`).~~ *(DEFERRED to V3.3)*
+- [x] **V2.2:** Preserve GPS (On/Off) toggle + Custom typed timing numbers. **FROZEN.**
+- [x] **V2.3:** PNG & Keep Original Format export options + JPG Quality slider (1–100, default 90). **FROZEN.**
+- [x] **V2.4:** Settings persistence across restarts + honest interrupted-batch notice + truthful audit summary. **FROZEN.**
+- [x] **V2.5:** Video support (lossless copy + MP4 `CreateDate` UTC box patcher + read-back). **FROZEN at `v2-complete`.**
+- [x] **V2.6:** Display limiters (Phase C) + preview card redesign (stem limiter + 2-col grid). **FROZEN.**
+
+## V3: Pro Ingestion & Preservation (Active Series)
+- [ ] **V3.1 (Metadata Transparency & Photo Details Preservation):**
+  - "Preserve photo details" toggle on Home (Default **ON**): copies camera make, model, lens, ISO, shutter speed, aperture, and focal length into exported JPGs.
+  - Smart EXIF timeline anchoring: use embedded EXIF `DateTimeOriginal` as the source timestamp when present, falling back to MediaStore `DATE_MODIFIED`.
+  - Raw Fields bottom sheet: display "Embedded Media Dates (Inside File)" vs. "Filesystem Dates (Android)".
+  - *Done when:* Sharing camera photos with existing EXIF preserves camera info and anchors to true shoot date on phone.
+- [ ] **V3.2 (Visual Micro-Thumbnails):**
+  - Compact `44dp × 44dp` square micro-thumbnails on Home and Dry Run preview cards for both photos and videos.
+  - Safe memory downsampling (`<= 100px`) and caching to prevent OOM on large batches.
+  - *Done when:* Cards show instant visual thumbnails with zero lag or memory crashes on Infinix Smart 8.
+- [ ] **V3.3 (Inbound Full Folder Ingestion):**
+  - Standalone batch ingestion: "Select Folder to Process" button using SAF `ACTION_OPEN_DOCUMENT_TREE`.
+  - Scans an entire local folder (e.g. `Downloads/` or `Pictures/AnimeBatch/`) and loads all photos/videos directly into the resolver without needing Gallery share.
+  - *Done when:* User selects a local folder and all files inside populate the Dry Run preview list.
