@@ -21,7 +21,7 @@ Work advances ONLY when a chat's "Done When" check passes.
 * \[x] **V2.5:** Video support (lossless copy + MP4 `CreateDate` UTC box patcher + read-back). **FROZEN at `v2-complete`.**
 * \[x] **V2.6:** Display limiters (Phase C) + preview card redesign (stem limiter + 2-col grid). **FROZEN.**
 
-## V3: Pro Ingestion \& Preservation (Active Series)
+## V3: Pro Ingestion \& Preservation — \[100% COMPLETE at tag `v3-complete`]
 
 * \[x] **V3.1 (Metadata Transparency \& Photo Details Preservation):** **FROZEN.**
 
@@ -39,4 +39,10 @@ Work advances ONLY when a chat's "Done When" check passes.
   * Standalone batch ingestion: "Select Folder to Process" button using SAF `ACTION\\\_OPEN\\\_DOCUMENT\\\_TREE`.
   * Scans the picked folder's top level only (never recurses into subfolders) and loads all photos/videos directly into the resolver without needing Gallery share; deterministic 300-file cap with a clear "Loaded 300 of N…" warning; cancel/empty/error never clobber the current batch.
   * *Done when:* User selects a local folder and all files inside populate the Dry Run preview list. *(Phone-verified on Infinix Smart 8, 2026-12-16.)*
+* \[x] **V3.4 (Individual File Ingestion):** **FROZEN.**
+
+  * In-app multi-file picker: "Select Files" button side-by-side with "Select Folder" on Home (short labels, shared busy guard; 360dp-verified so nothing overflows on Infinix Smart 8).
+  * Uses SAF `ACTION_OPEN_DOCUMENT` (multi-select, `image/*` + `video/*` MIME types) on the existing folder channel; selected URIs (single or `clipData` multi-pick) are deduped, strict-filtered to supported photos/videos, capped at 300 (user pick order preserved), and enriched through the same `MediaStoreResolver → VideoIntakeHelper → MetadataSniffer` chain — EXIF anchoring and V3.2 thumbnails included.
+  * Same safety gate as V3.3: cancel/empty/error never clobber the current batch; source-aware status wording for folder vs. files.
+  * *Done when:* User multi-selects individual photos/videos in-app and they populate the Dry Run preview list without Gallery share. *(Phone-verified on Infinix Smart 8, 2026-12-16.)*
 

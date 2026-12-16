@@ -108,8 +108,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Select Folder to Process'), findsOneWidget);
-    await tester.tap(find.text('Select Folder to Process'));
+    expect(find.text('Select Folder'), findsOneWidget);
+    await tester.tap(find.text('Select Folder'));
     await tester.pumpAndSettle();
     expect(err, isNull);
     expect(got?.cancelled, isFalse);
@@ -132,7 +132,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Select Folder to Process'));
+    await tester.tap(find.text('Select Folder'));
     await tester.pump();
     expect(find.text('Scanning folder…'), findsOneWidget);
     await tester.tap(find.text('Scanning folder…'));
@@ -141,7 +141,7 @@ void main() {
     gate.complete(_payload([_item(0)], total: 1, trunc: false));
     await tester.pumpAndSettle();
     expect(results, 1);
-    expect(find.text('Select Folder to Process'), findsOneWidget);
+    expect(find.text('Select Folder'), findsOneWidget);
   });
 
   testWidgets('widget: PlatformException routes to error status', (
@@ -161,7 +161,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Select Folder to Process'));
+    await tester.tap(find.text('Select Folder'));
     await tester.pumpAndSettle();
     expect(got, isNull);
     expect(err, 'Folder import failed: ERR_FOLDER_PICKER_BUSY');
