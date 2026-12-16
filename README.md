@@ -216,7 +216,7 @@ Date Resolver works **100% offline** and requests zero internet permissions.
 
 ## 📲 Installation
 
-1. Visit the [**GitHub Releases**](../../releases) page.
+1. Visit the [**GitHub Releases**](https://github.com/Xaien-gif/Date_Differencer_Project/releases) page.
 2. Download `app-release.apk`.
 3. Open the downloaded APK on Android 13 or later.
 4. Allow installation from unknown sources if Android asks.
