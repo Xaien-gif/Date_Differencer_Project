@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../zone1/media_item_model.dart';
 import 'bridge_models.dart';
 import 'display_limits.dart';
-import 'plan_card_badges.dart';
 import 'plan_card_grid.dart';
+import 'plan_card_header.dart';
+import 'plan_card_thumbnail.dart';
 import 'plan_card_sheet.dart';
 import 'plan_detail_row.dart';
 import 'plan_display_format.dart';
@@ -29,30 +30,9 @@ class PlanCard extends StatelessWidget {
     this.filenameLimit,
   });
 
-  /// Sniffed→output format pill (V2.3: any export format). Conversion
-  /// badges are not repeated as chips (pill shows them); the WEBP EXIF
-  /// warning badge stays visible.
-  static String _detectedLabel(DryRunItem item, ResolvedMediaItem? resolved) {
-    return detectedOutputLabel(
-      realFormatHint: item.realFormatHint ?? resolved?.realFormatHint,
-      targetName: item.targetName,
-      isVideo: item.isVideo,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final adjustment = item.assignedTimeSec - item.originalTimeSec;
-    // Conversion already covered by the Detected pill; drop those
-    // badges. The WEBP EXIF warning is NOT covered by the pill — shown.
-    final badges = item.warningBadges
-        .where((b) => b != WarningBadge.webpToJpg && b != WarningBadge.webpToPng)
-        .toList();
-    final bigNumberStyle = TextStyle(
-      fontSize: 15,
-      fontWeight: FontWeight.w700,
-      color: Colors.purple.shade700,
-    );
     final origDate = formatReadableDate(item.originalTimeSec);
     final resDate = formatReadableDate(item.assignedTimeSec);
     final pill = adjustment != 0 ? formatAdjustment(adjustment) : null;
@@ -82,43 +62,25 @@ class PlanCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: formatFinalNumber(index),
-                        style: bigNumberStyle,
-                      ),
-                      const TextSpan(
-                        text: ' · ',
-                        style: TextStyle(color: Colors.grey),
-                      ),
-                      TextSpan(
-                        text:
-                            'FileName: ${filenameLimit == null ? breakableFilename(item.originalName) : limitFilename(item.originalName, filenameLimit)}',
-                      ),
-                    ],
-                  ),
-                  maxLines: filenameLimit == null ? null : 1,
-                  overflow: filenameLimit == null
-                      ? TextOverflow.visible
-                      : TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14),
-                ),
-                const SizedBox(height: 7),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 6,
+                // V3.2: 64dp thumbnail left; header text (filename +
+                // Detected/pills) fills the remaining width.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    PlanPill(
-                      text: _detectedLabel(item, resolved),
-                      bg: Colors.purple.shade100,
-                      fg: Colors.purple.shade900,
+                    PlanCardThumbnail(
+                      uriString: item.uriString,
+                      isVideo: item.isVideo,
                     ),
-                    if (badges.isNotEmpty)
-                      PlanCardBadges(badges: badges, settings: settings),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: PlanCardHeader(
+                        index: index,
+                        item: item,
+                        resolved: resolved,
+                        settings: settings,
+                        filenameLimit: filenameLimit,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),

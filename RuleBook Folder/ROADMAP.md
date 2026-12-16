@@ -29,10 +29,10 @@ Work advances ONLY when a chat's "Done When" check passes.
   * Smart EXIF timeline anchoring: use embedded EXIF `DateTimeOriginal` as the source timestamp when present, falling back to MediaStore `DATE\\\_MODIFIED`.
   * Raw Fields bottom sheet: display "Embedded Media Dates (Inside File)" vs. "Filesystem Dates (Android)", plus "File & Pipeline Details".
   * *Done when:* Sharing camera photos with existing EXIF preserves camera info and anchors to true shoot date on phone.
-* \[ ] **V3.2 (Visual Micro-Thumbnails):**
+* \[x] **V3.2 (Visual Micro-Thumbnails):** **FROZEN.**
 
-  * Compact `44dp × 44dp` square micro-thumbnails on Home and Dry Run preview cards for both photos and videos.
-  * Safe memory downsampling (`<= 100px`) and caching to prevent OOM on large batches.
+  * Compact `64dp × 64dp` square micro-thumbnails on Home and Dry Run preview cards for both photos and videos, with a centered Play badge on loaded video frames.
+  * Safe memory downsampling (`<= 180px`) and capped caching (Kotlin 2MB LRU + Dart 60-entry LRU, bitmaps recycled immediately) to prevent OOM on large batches.
   * *Done when:* Cards show instant visual thumbnails with zero lag or memory crashes on Infinix Smart 8.
 * \[ ] **V3.3 (Inbound Full Folder Ingestion):**
 

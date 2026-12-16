@@ -8,6 +8,7 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var bridgeHandler: BridgeChannelHandler? = null
+    private var thumbnailHandler: ThumbnailChannelHandler? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -18,6 +19,11 @@ class MainActivity : FlutterActivity() {
             onOpenGallery = { openGalleryApp() },
         ).also {
             it.attach(flutterEngine.dartExecutor.binaryMessenger, intent)
+        }
+        // V3.2: separate thumbnail channel; frozen bridge handler untouched.
+        thumbnailHandler?.dispose()
+        thumbnailHandler = ThumbnailChannelHandler(applicationContext).also {
+            it.attach(flutterEngine.dartExecutor.binaryMessenger)
         }
     }
 
@@ -41,6 +47,8 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         bridgeHandler?.dispose()
         bridgeHandler = null
+        thumbnailHandler?.dispose()
+        thumbnailHandler = null
         super.onDestroy()
     }
 }
