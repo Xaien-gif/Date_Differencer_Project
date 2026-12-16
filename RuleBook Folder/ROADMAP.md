@@ -34,9 +34,9 @@ Work advances ONLY when a chat's "Done When" check passes.
   * Compact `64dp × 64dp` square micro-thumbnails on Home and Dry Run preview cards for both photos and videos, with a centered Play badge on loaded video frames.
   * Safe memory downsampling (`<= 180px`) and capped caching (Kotlin 2MB LRU + Dart 60-entry LRU, bitmaps recycled immediately) to prevent OOM on large batches.
   * *Done when:* Cards show instant visual thumbnails with zero lag or memory crashes on Infinix Smart 8.
-* \[ ] **V3.3 (Inbound Full Folder Ingestion):**
+* \[x] **V3.3 (Inbound Full Folder Ingestion):** **FROZEN.**
 
   * Standalone batch ingestion: "Select Folder to Process" button using SAF `ACTION\\\_OPEN\\\_DOCUMENT\\\_TREE`.
-  * Scans an entire local folder (e.g. `Downloads/` or `Pictures/AnimeBatch/`) and loads all photos/videos directly into the resolver without needing Gallery share.
-  * *Done when:* User selects a local folder and all files inside populate the Dry Run preview list.
+  * Scans the picked folder's top level only (never recurses into subfolders) and loads all photos/videos directly into the resolver without needing Gallery share; deterministic 300-file cap with a clear "Loaded 300 of N…" warning; cancel/empty/error never clobber the current batch.
+  * *Done when:* User selects a local folder and all files inside populate the Dry Run preview list. *(Phone-verified on Infinix Smart 8, 2026-12-16.)*
 

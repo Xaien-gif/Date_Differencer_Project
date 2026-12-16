@@ -25,5 +25,5 @@
 1. **Preserve Photo Details (`V3.1`) [AGREED]:** Toggle on Home, **DEFAULT ON**. Copies camera info (Make, Model, Lens, ISO, Shutter Speed, Aperture, Focal Length) into exported JPGs. OFF = strip camera tags.
 2. **Smart EXIF Anchoring (`V3.1`) [AGREED]:** Inspect embedded EXIF `DateTimeOriginal` at intake; when valid, use it as the timeline anchor instead of copied-today `DATE_MODIFIED`.
 3. **Raw Fields Date Split (`V3.1`) [AGREED]:** In `plan_card_sheet.dart`, separate dates into **Embedded Media Dates (Inside File)** (`Date Taken`, `Media Created`, `Date Digitized`, `GPS Date Stamp`) and **Filesystem Dates (Android)** (`Date Modified`, `Date Added`).
-4. **Visual Micro-Thumbnails (`V3.2`) [AGREED]:** Compact `44dp × 44dp` square thumbnails beside card headers (`<= 100px` downsampled, cached to prevent OOM).
+4. **Visual Micro-Thumbnails (`V3.2`) [AGREED]:** Compact `64dp × 64dp` square thumbnails beside card headers (`<= 180px` downsampled, cached to prevent OOM).
 5. **Inbound Folder Ingestion (`V3.3`) [AGREED]:** SAF `ACTION_OPEN_DOCUMENT_TREE` picker to *import* and batch-process an entire folder.

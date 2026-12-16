@@ -9,6 +9,7 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var bridgeHandler: BridgeChannelHandler? = null
     private var thumbnailHandler: ThumbnailChannelHandler? = null
+    private var folderHandler: FolderPickerChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -24,6 +25,17 @@ class MainActivity : FlutterActivity() {
         thumbnailHandler?.dispose()
         thumbnailHandler = ThumbnailChannelHandler(applicationContext).also {
             it.attach(flutterEngine.dartExecutor.binaryMessenger)
+        }
+        // V3.3: separate folder picker channel; frozen bridge untouched.
+        folderHandler?.dispose()
+        folderHandler = FolderPickerChannel(this, applicationContext).also {
+            it.attach(flutterEngine.dartExecutor.binaryMessenger)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (folderHandler?.onActivityResult(requestCode, resultCode, data) != true) {
+            super.onActivityResult(requestCode, resultCode, data)
         }
     }
 
@@ -49,6 +61,8 @@ class MainActivity : FlutterActivity() {
         bridgeHandler = null
         thumbnailHandler?.dispose()
         thumbnailHandler = null
+        folderHandler?.dispose()
+        folderHandler = null
         super.onDestroy()
     }
 }

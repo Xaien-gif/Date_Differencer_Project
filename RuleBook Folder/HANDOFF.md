@@ -2,21 +2,22 @@
 
 ## Current Status
 - **Project:** Date Resolver (V1 & V2 Complete + **V3 Track Active**)
-- **Active Milestone:** **V3.2 (Visual Micro-Thumbnails) — COMPLETE & FROZEN** (phone-verified on Infinix Smart 8, 2026-12-16). Next: V3.3.
+- **Active Milestone:** **V3.3 ("Select Folder") — COMPLETE & FROZEN** (phone-verified on Infinix Smart 8, 2026-12-16). Next: V3.4.
 - **Baseline Checkpoints:** V1 frozen at `v1-complete` (`5dc34f7`), V2 frozen at `v2-complete` (`a0037fb`).
-- **Next Single Task:** Build **V3.3 (Inbound Full Folder Ingestion)** — standalone SAF folder batch ingestion ("Select Folder to Process" via `ACTION_OPEN_DOCUMENT_TREE`) loading all photos/videos directly into the resolver.
+- **Next Single Task:** Build **V3.4 ("Select Files")** — in-app multi-file picker beside Select Folder, loading picked photos/videos directly into the resolver.
 
 ## Active Contracts
 - **MethodChannel:** `com.example.date_resolver/bridge`
 - **Bridge methods:** `ping`, `hasPendingSharedItems`, `getPendingSharedItems`, `exportItems`, `exitToHome`, `openGallery`
 - **Callbacks:** `onSharedMediaReady` (count), `onExportProgress` (current, total)
 - **Thumbnail channel (V3.2):** `com.example.date_resolver/thumbnail` — `getThumbnail {uriString, isVideo}` → `<= 180px` JPEG bytes or null. Separate from the frozen bridge channel above (owner-approved unfreezes for V3.2 were only `MainActivity.kt` registration + `plan_card.dart`).
+- **Folder channel (V3.3):** `com.example.date_resolver/folder` — `pickFolder` → `{items, totalFound, truncated}` or null on cancel. Separate from the frozen bridge channel above (owner-approved unfreezes for V3.3 were only `MainActivity.kt` registration + `onActivityResult` and `home_screen.dart` at `<= 170`); scan is top-level-only, deterministic 300-file cap, same Zone 2→3 resolved-item shape as Gallery Share.
 - **Export contract:** `{targetFolderName, items:[{uriString, originalName, targetName, assignedTimeSec, preserveGps, preservePhotoDetails, exportFormat, jpgQuality, isVideo}]}` *(V3.1 added `preservePhotoDetails` (default ON, independent of GPS) + intake embedded dates).*
 - **Intake contract (V3.1):** resolved items also carry `embeddedDateTimeOriginalSec`, `embeddedDateTimeDigitizedSec`, `embeddedGpsDateStamp` (raw string), `embeddedMediaCreatedSec`, `dateAddedSec` (sniffed read-only by `MetadataSniffer`; photos-only anchoring via `effectiveTimeSec = anchorTimeSec ?? dateModifiedSec`, filesystem `DATE_MODIFIED` never overwritten).
 - **Safety laws:** Originals strictly read-only; never write files before Approve; never log full private paths/URIs; all source files `<= 170` lines.
 
 ## Frozen Files
-Verified at `v2-complete`; **V3.1 files re-verified & FROZEN 2026-12-16**; **V3.2 files re-verified & FROZEN 2026-12-16** (total lines incl. blanks; all `<= 170`, V3.2 source max 158, except `MediaStoreResolver.kt` at 188 ⚠️ — intentionally untouched). Do not touch without owner approval + Rule 6 root-cause first.
+Verified at `v2-complete`; **V3.1 files re-verified & FROZEN 2026-12-16**; **V3.2 files re-verified & FROZEN 2026-12-16**; **V3.3 files re-verified & FROZEN 2026-12-16** (total lines incl. blanks; all `<= 170`, V3.3 max 170 = `home_screen.dart`, except `MediaStoreResolver.kt` at 188 ⚠️ — intentionally untouched). Do not touch without owner approval + Rule 6 root-cause first.
 
 | File | Lines | File | Lines |
 |---|---|---|---|
@@ -38,7 +39,7 @@ Verified at `v2-complete`; **V3.1 files re-verified & FROZEN 2026-12-16**; **V3.
 | `android/.../VideoFormatClassifier.kt` | 81 | `lib/zone3/plan_card_sheet.dart` | 150 ⭐V3.1 |
 | `android/.../VideoIntakeHelper.kt` | 89 | `lib/zone3/plan_detail_row.dart` | 123 |
 | `android/.../MixedExportRunner.kt` | 51 | `lib/zone3/plan_display_format.dart` | 99 |
-| `android/.../MainActivity.kt` | 54 ⭐V3.2 | `lib/zone3/custom_timing_dialog.dart` | 90 |
+| `android/.../MainActivity.kt` | 68 ⭐V3.3 | `lib/zone3/custom_timing_dialog.dart` | 90 |
 | `android/.../ImageExporter.kt` | 164 ⭐V3.1 | `lib/zone3/preserve_gps_toggle.dart` | 56 |
 | `android/.../GpsExifHelper.kt` | 86 | `lib/zone3/export_format_selector.dart` | 149 |
 | `android/.../ExportFormatHelper.kt` | 166 | `lib/zone3/home_review.dart` | 68 ⭐V3.1 |
@@ -46,7 +47,7 @@ Verified at `v2-complete`; **V3.1 files re-verified & FROZEN 2026-12-16**; **V3.
 | `lib/zone3/bridge_client.dart` | 127 | `lib/zone3/recovery_models.dart` | 163 ⭐V3.1 |
 | `lib/zone3/bridge_models.dart` | 164 ⭐V3.1 | `lib/zone3/recovery_store.dart` | 94 |
 | `lib/zone3/preset_selector.dart` | 60 | `lib/zone3/home_recovery.dart` | 82 ⭐V3.1 |
-| `lib/zone3/home_screen.dart` | 160 ⭐V3.1 | `lib/zone3/recovery_prompt.dart` | 31 |
+| `lib/zone3/home_screen.dart` | 170 ⭐V3.3 | `lib/zone3/recovery_prompt.dart` | 31 |
 | `lib/zone3/plan_list.dart` | 59 | `lib/zone3/audit_error_result.dart` | 23 |
 | `lib/zone3/home_plan_section.dart` | 67 | `lib/zone3/dry_run_preview_hint.dart` | 34 |
 | `lib/zone3/plan_builder.dart` | 36 ⭐V3.1 | `lib/zone3/folder_input.dart` | 60 |
@@ -56,14 +57,17 @@ Verified at `v2-complete`; **V3.1 files re-verified & FROZEN 2026-12-16**; **V3.
 | `lib/zone3/thumbnail_client.dart` | 78 ⭐V3.2 NEW | `lib/zone3/plan_card_thumbnail.dart` | 158 ⭐V3.2 NEW |
 | `lib/zone3/plan_card_header.dart` | 90 ⭐V3.2 NEW | `android/.../ThumbnailLoader.kt` | 157 ⭐V3.2 NEW |
 | `android/.../ThumbnailChannelHandler.kt` | 74 ⭐V3.2 NEW | | |
+| `android/.../FolderScanner.kt` | 133 ⭐V3.3 NEW | `lib/zone3/folder_picker_client.dart` | 80 ⭐V3.3 NEW |
+| `android/.../FolderPickerChannel.kt` | 158 ⭐V3.3 NEW | `lib/zone3/folder_import_button.dart` | 56 ⭐V3.3 NEW |
 
-All V2 test files (`v22_*`, `v23_*`, `v24_*`, `v25_*`, `VideoFormatClassifierTest.kt`, `Mp4BoxDatePatcherTest.kt`) `<= 170`; legacy `zone3b_test.dart` (355). V3.1 tests (`v31_anchor_test.dart` 63, `v31_photo_details_test.dart` 148, `ExifDateParserTest.kt` 57) `<= 170` ⭐FROZEN. V3.2 tests (`v32_thumbnail_test.dart` 169, `ThumbnailLoaderTest.kt` 47) `<= 170` ⭐FROZEN.
+All V2 test files (`v22_*`, `v23_*`, `v24_*`, `v25_*`, `VideoFormatClassifierTest.kt`, `Mp4BoxDatePatcherTest.kt`) `<= 170`; legacy `zone3b_test.dart` (355). V3.1 tests (`v31_anchor_test.dart` 63, `v31_photo_details_test.dart` 148, `ExifDateParserTest.kt` 57) `<= 170` ⭐FROZEN. V3.2 tests (`v32_thumbnail_test.dart` 169, `ThumbnailLoaderTest.kt` 47) `<= 170` ⭐FROZEN. V3.3 tests (`v33_folder_test.dart` 169, `FolderScannerTest.kt` 97) `<= 170` ⭐FROZEN.
 
 ## Session Updates
+- **V3.3 (2026-12-16) — COMPLETE & FROZEN:** "Select Folder to Process" Home button → SAF `ACTION_OPEN_DOCUMENT_TREE` picker (separate `.../folder` channel; frozen bridge untouched). `FolderScanner` queries only the picked folder's top level (never recurses, so picking `Pictures/`/`Downloads/` can't swallow subfolders), strict media MIME whitelist with extension fallback only for null/blank/`octet-stream`, dedupe by documentId, deterministic sort by `(displayName lowercase, documentId)`, 300-file cap with "Loaded 300 of N…" warning. Background chain reuses frozen `MediaStoreResolver → VideoIntakeHelper → MetadataSniffer` (full EXIF anchoring + V3.2 thumbnails); `takePersistableUriPermission` try/catch-guarded (protects long-idle previews only — V2.4 Resume stays off). Home replaces the batch only on non-cancelled, non-empty results; cancel/empty/error keep the current batch and show a status notice. Verified: analyze clean, 135 Dart tests + 25 Kotlin tests pass, debug APK built, **phone-verified on Infinix Smart 8**. All V3.3 files `<= 170` (max 170 = `home_screen.dart`) and FROZEN.
 - **V3.2 (2026-12-16) — COMPLETE & FROZEN:** `64dp × 64dp` photo/video micro-thumbnails on Home + Dry Run cards (header extracted to `plan_card_header.dart`; `plan_card.dart` shrank 162→124); native `ThumbnailLoader` downsamples to `<= 180px` (`ImageDecoder` sampled, `BitmapFactory`+EXIF-rotation fallback; `MediaMetadataRetriever` scaled t=0 frame + rotation), JPEG q70, 2MB LruCache, bitmaps recycled immediately; separate `.../thumbnail` channel (frozen bridge untouched); Dart `ThumbnailClient` in-flight dedupe + 60-entry LRU; centered Play badge (26dp translucent circle, white `play_arrow_rounded`) on loaded video frames only. Verified: analyze clean, 126 Dart tests + 19 Kotlin tests pass, debug APK built, **phone-verified on Infinix Smart 8**. All V3.2 files `<= 170` (source max 158) and FROZEN.
 - **V3.1 (2026-12-16) — COMPLETE & FROZEN:** "Preserve photo details" toggle (default ON, persisted, strictly independent of GPS — whitelist never copies GPS/dates/orientation/serials); smart EXIF `DateTimeOriginal` anchoring (`effectiveTimeSec = anchorTimeSec ?? dateModifiedSec`, photos only, `DATE_MODIFIED` untouched); read-only intake sniffing (`MetadataSniffer` EXIF + `Mp4CreationSniffer` mvhd via seekable descriptor); Raw Fields sheet reorganized into 3 sections (Embedded / Filesystem / File & Pipeline Details). Verified: analyze clean, 117 Dart tests + 13 Kotlin tests pass, debug APK built, **phone-verified on Infinix Smart 8**. All V3.1 files `<= 170` (max 164) and FROZEN.
 - **V3.0 (2026-12-16) — DOCS INITIALIZATION:** Initialized V3 Series (`V3.1`–`V3.3`), locked V3 product decisions, archived V2 history to `HISTORY_V2.md`, and slimmed `HANDOFF.md`. Ready for `V3.1`.
 - [V1 history archived in `HISTORY_V1.md`; V2 history archived in `HISTORY_V2.md` — do not read without owner permission].
 
 ## Next Single Task
-**Build V3.3: Inbound Full Folder Ingestion** (standalone "Select Folder to Process" via SAF `ACTION_OPEN_DOCUMENT_TREE`; scans a whole local folder and loads all photos/videos into the resolver without Gallery share).
+**Build V3.4: "Select Files"** (in-app multi-file SAF picker beside "Select Folder to Process"; loads individually picked photos/videos directly into the resolver without Gallery share).

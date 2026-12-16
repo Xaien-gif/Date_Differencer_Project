@@ -7,7 +7,9 @@ import 'bridge_client.dart';
 import 'bridge_models.dart';
 import 'display_limit_controls.dart';
 import 'export_format_selector.dart';
+import 'folder_import_button.dart';
 import 'folder_input.dart';
+import 'folder_picker_client.dart';
 import 'home_plan_section.dart';
 import 'home_recovery.dart';
 import 'home_review.dart';
@@ -79,6 +81,11 @@ class _HomeScreenState extends State<HomeScreen> {
     _plan = buildPlan(_items, _s.timeline, exportFormat: _s.exportFormat);
     _planVersion++;
   }
+  // V3.3 Q3: replace batch only when non-cancelled and non-empty.
+  void _onFolderResult(FolderIngestResult r) => setState(() {
+        if (!r.cancelled && r.items.isNotEmpty) { _items = r.items; _rebuildPlan(); }
+        _status = r.statusMessage();
+      });
 
   void _saveSettings() => unawaited(_store.saveSettings(_s.snapshot(_folderController.text)));
 
@@ -143,6 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 8),
               FolderInput(controller: _folderController, recentFolders: _s.recentFolders,
                   onSubmitted: _addRecentFolder, onChanged: (_) => _saveSettings()),
+              const SizedBox(height: 8),
+              FolderImportButton(onResult: _onFolderResult,
+                  onErrorStatus: (m) => setState(() => _status = m)),
               const SizedBox(height: 8),
               DisplayLimitControls(limits: _s.displayLimits, onChanged: (l) { setState(() => _s.displayLimits = l); _saveSettings(); }),
               const SizedBox(height: 8),
