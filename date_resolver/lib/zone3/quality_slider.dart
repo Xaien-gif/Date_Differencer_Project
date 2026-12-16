@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'home_section_card.dart';
+
 /// Slider helper text, e.g. `90 · High Quality`. Below 60 the wording
 /// warns honestly that photos may look soft.
 String qualityLabel(int quality) {
@@ -76,10 +78,28 @@ class _QualitySliderState extends State<QualitySlider> {
   @override
   Widget build(BuildContext context) {
     final low = _quality < 60;
+    final scheme = Theme.of(context).colorScheme;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        // V4.1: "Quality" label left, live purple badge right (orange
+        // below 60); badge lives in local state so it glides on drag.
+        Row(
+          children: [
+            const Text(
+              'Quality',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            const Spacer(),
+            Flexible(
+              child: ValueBadge(
+                text: qualityLabel(_quality),
+                color: low ? Colors.orange.shade800 : null,
+              ),
+            ),
+          ],
+        ),
         Slider(
           value: _quality.toDouble(),
           min: 1,
@@ -91,12 +111,14 @@ class _QualitySliderState extends State<QualitySlider> {
               ? null
               : (v) => widget.onChangeEnd!(_clamp(v.round())),
         ),
-        Text(
-          qualityLabel(_quality),
-          style: TextStyle(
-            fontSize: 12,
-            color: low ? Colors.orange.shade800 : Colors.grey,
-            fontWeight: low ? FontWeight.w700 : FontWeight.normal,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              Text('Min', style: TextStyle(fontSize: 11, color: scheme.outline)),
+              const Spacer(),
+              Text('Max', style: TextStyle(fontSize: 11, color: scheme.outline)),
+            ],
           ),
         ),
       ],

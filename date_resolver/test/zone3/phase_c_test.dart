@@ -315,16 +315,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('controls: preset tap + custom dialog apply', (tester) async {
+  // V4.1: limiter chips became sliders; customs apply via the same
+  // dialog and land on the live value badge ('12 chars' / '12 files').
+  testWidgets('controls: custom dialogs set slider badges', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: _ControlsHarness()));
     await tester.pumpAndSettle();
-    expect(find.text('Display limiters'), findsOneWidget);
-    expect(find.text('Display only'), findsOneWidget);
+    expect(find.text('Display Limiters'), findsOneWidget);
+    expect(find.text('Control what to show in previews.'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('preview-limit-7')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('name-limit-custom')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -333,7 +333,17 @@ void main() {
     );
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
-    expect(find.text('Custom 12'), findsOneWidget);
+    expect(find.text('12 chars'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('preview-limit-custom')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('custom-limit-field')),
+      '12',
+    );
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect(find.text('12 files'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

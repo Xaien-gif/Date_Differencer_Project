@@ -1,5 +1,4 @@
-// V2.4: recovery_models tolerance + RecoveryStore over mocked preferences.
-
+// test/zone3/v24_models_store_test.dart
 import 'package:date_resolver/zone1/export_format.dart';
 import 'package:date_resolver/zone1/media_item_model.dart';
 import 'package:date_resolver/zone3/bridge_models.dart';
@@ -10,9 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 ResolvedMediaItem item(int order, int dateSec) => ResolvedMediaItem(
-      incomingOrder: order, uriString: 'content://media/$order',
-      originalName: 'img$order.jpg', dateModifiedSec: dateSec,
-      mediaStoreId: order);
+  incomingOrder: order,
+  uriString: 'content://media/$order',
+  originalName: 'img$order.jpg',
+  dateModifiedSec: dateSec,
+  mediaStoreId: order,
+);
 
 void main() {
   group('AppSettings defaults match locked first-run behaviour', () {
@@ -77,7 +79,10 @@ void main() {
       expect(r.pauseSec, 0);
       expect(r.jpgQuality, 1);
       expect(r.folderName, 'DateResolver');
-      expect(r.recentFolders, ['A', 'B', 'C', 'D', 'E']);
+      expect(
+        r.recentFolders,
+        ['A', 'B', 'C', 'D', 'E', 'F'],
+      ); // V4.1: max-6 presets
       expect(r.exportFormat, ExportFormat.jpg);
       expect(r.preserveGps, isFalse);
     });
@@ -104,7 +109,7 @@ void main() {
       expect(b!.total, 2);
       expect(b.completedCount, 2);
       expect(b.remaining, 0);
-      expect(b.settings.stepSec, 1); // missing settings -> defaults
+      expect(b.settings.stepSec, 1);
     });
 
     test('null when items missing or empty', () {
@@ -117,10 +122,16 @@ void main() {
       final items = [item(0, 1000), item(1, 1005), item(2, 5000)];
       const s = TimelineSettings(stepOffsetSec: 7, batchGapSec: 60);
       final full = buildPlan(items, s);
-      final again = buildPlan(items, s).sublist(1); // completedCount = 1
+      final again = buildPlan(items, s).sublist(1);
       expect(again.length, 2);
-      expect(again.map((e) => e.targetName), full.sublist(1).map((e) => e.targetName));
-      expect(again.map((e) => e.assignedTimeSec), full.sublist(1).map((e) => e.assignedTimeSec));
+      expect(
+        again.map((e) => e.targetName),
+        full.sublist(1).map((e) => e.targetName),
+      );
+      expect(
+        again.map((e) => e.assignedTimeSec),
+        full.sublist(1).map((e) => e.assignedTimeSec),
+      );
     });
   });
 

@@ -60,17 +60,18 @@ void main() {
     expect(const AppSettings().stepSec, 1); // locked V1 defaults
   });
 
-  testWidgets('seeded customs show chips; restore-after-mount seeds too',
+  testWidgets('seeded customs: slider badges, Custom pills, remount seeds',
       (tester) async {
     await pumpTimeline(tester, customStep: 45, customGap: 240);
-    expect(find.text('Custom 45s'), findsOneWidget);
-    expect(find.text('Custom 4m'), findsOneWidget);
+    expect(find.text('30s'), findsOneWidget); // Pause badge comes from props
+    expect(find.text('45s'), findsNothing); // no "Custom 45s" chip in V4.1
+    expect(find.text('Custom'), findsNWidgets(3));
 
     final customs = <int?>[];
     await pumpTimeline(tester, customs: customs);
-    expect(find.text('Custom 45s'), findsNothing);
+    expect(find.text('30s'), findsOneWidget);
     await pumpTimeline(tester, customStep: 45, customs: customs);
-    expect(find.text('Custom 45s'), findsOneWidget); // didUpdateWidget seed
+    expect(find.text('30s'), findsOneWidget); // didUpdateWidget seed adopted
   });
 
   testWidgets('quality slider fires onChangeEnd once per drag', (tester) async {
@@ -131,7 +132,7 @@ void main() {
         tester.widget<TimelinePresetControls>(find.byType(TimelinePresetControls));
     expect(controls.initialCustomStepSec, 45);
     expect(controls.stepSec, 2);
-    expect(find.text('Custom 45s'), findsOneWidget);
+    expect(find.text('2s'), findsOneWidget); // Step slider badge = live value
     expect(tester.widget<PreserveGpsToggle>(find.byType(PreserveGpsToggle)).value,
         isTrue);
     expect(
@@ -139,7 +140,9 @@ void main() {
         70);
   });
 
-  testWidgets('Home saves GPS toggle and folder text for next launch',
+  // V4.1 Bug Fix 1: typing must NOT persist per keystroke. The folder
+  // commits to recents+prefs only on submit (Enter), chip tap, or Review.
+  testWidgets('Home saves GPS at once; folder commits only on submit',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
     await tester.pumpAndSettle();
@@ -148,13 +151,21 @@ void main() {
     await tester.ensureVisible(gpsSwitch);
     await tester.tap(gpsSwitch);
     await tester.pumpAndSettle();
+    Future<AppSettings?> load() =>
+        tester.runAsync<AppSettings?>(() => RecoveryStore().loadSettings());
+    var saved = await load();
+    expect(saved, isNotNull);
+    expect(saved!.preserveGps, isTrue);
+    expect(saved.folderName, 'DateResolver'); // saved with GPS toggle
     await tester.ensureVisible(find.byType(TextField));
     await tester.enterText(find.byType(TextField), 'Beach2026');
     await tester.pumpAndSettle();
-    AppSettings? saved;
-    await tester.runAsync(() async => saved = await RecoveryStore().loadSettings());
-    expect(saved, isNotNull);
-    expect(saved!.preserveGps, isTrue);
+    saved = await load(); // typing alone must not have saved
+    expect(saved!.folderName, 'DateResolver');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    saved = await load();
     expect(saved!.folderName, 'Beach2026');
+    expect(saved.recentFolders.first, 'Beach2026');
   });
 }

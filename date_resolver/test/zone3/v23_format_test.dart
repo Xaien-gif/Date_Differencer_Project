@@ -105,7 +105,7 @@ void main() {
   testWidgets('PNG hides slider and shows lossless note', (tester) async {
     await tester.pumpWidget(_selector(ExportFormat.png));
     expect(find.byType(Slider), findsNothing);
-    expect(find.text('PNG is always lossless (100%).'), findsOneWidget);
+    expect(find.text('Lossless (100%)'), findsOneWidget); // purple badge (V4.1 Q4)
   });
 
   testWidgets('JPG shows slider with quality label', (tester) async {
@@ -124,7 +124,8 @@ void main() {
   testWidgets('Keep Original without JPG original is lossless, no slider', (tester) async {
     await tester.pumpWidget(_selector(ExportFormat.keepOriginal, hasJpg: false));
     expect(find.byType(Slider), findsNothing);
-    expect(find.text('Lossless (100%) — quality applies only to JPG originals.'), findsOneWidget);
+    expect(find.text('Lossless (100%)'), findsOneWidget);
+    expect(find.text('Quality applies only to JPG originals.'), findsOneWidget);
   });
 
   testWidgets('slider drag updates locally, parent callback silent', (tester) async {

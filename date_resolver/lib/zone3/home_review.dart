@@ -35,8 +35,8 @@ Future<void> reviewPlan(
   RecoveryStore? recoveryStore,
 }) async {
   final trimmed = folderText.trim();
-  final folder = trimmed.isEmpty ? 'DateResolver' : trimmed;
-  onFolder(folder);
+  if (trimmed.isEmpty) return; // Pinned CTA already disables; depth guard.
+  onFolder(trimmed);
   final navigator = Navigator.of(context);
   if (recoveryStore != null && batchSettings != null) {
     await recoveryStore.saveBatch(
@@ -49,7 +49,7 @@ Future<void> reviewPlan(
         plan: plan,
         settings: settings,
         resolvedItems: resolvedItems,
-        targetFolderName: folder,
+        targetFolderName: trimmed,
         bridge: bridge,
         displayLimits: displayLimits,
         preserveGps: preserveGps, preservePhotoDetails: preservePhotoDetails,

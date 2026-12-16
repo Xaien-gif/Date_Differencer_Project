@@ -1,3 +1,4 @@
+// test/zone3/v22_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:date_resolver/zone1/media_item_model.dart';
@@ -10,22 +11,40 @@ class _Captured {
   int? gap;
 }
 
-Future<_Captured> _pumpControls(WidgetTester tester) async {
-  final captured = _Captured();
-  await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: TimelinePresetControls(
-          stepSec: 2,
-          pauseSec: 20,
-          gapSec: 0,
-          onStep: (v) => captured.step = v,
-          onPause: (v) => captured.pause = v,
-          onGap: (v) => captured.gap = v,
-        ),
-      ),
+class _ControlsHarness extends StatefulWidget {
+  final _Captured captured;
+  const _ControlsHarness(this.captured);
+  @override
+  State<_ControlsHarness> createState() => _ControlsHarnessState();
+}
+
+class _ControlsHarnessState extends State<_ControlsHarness> {
+  int _step = 2, _pause = 20, _gap = 0;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: TimelinePresetControls(
+      stepSec: _step,
+      pauseSec: _pause,
+      gapSec: _gap,
+      onStep: (v) {
+        widget.captured.step = v;
+        setState(() => _step = v);
+      },
+      onPause: (v) {
+        widget.captured.pause = v;
+        setState(() => _pause = v);
+      },
+      onGap: (v) {
+        widget.captured.gap = v;
+        setState(() => _gap = v);
+      },
     ),
   );
+}
+
+Future<_Captured> _pumpControls(WidgetTester tester) async {
+  final captured = _Captured();
+  await tester.pumpWidget(MaterialApp(home: _ControlsHarness(captured)));
   return captured;
 }
 
@@ -72,14 +91,28 @@ void main() {
     expect(find.text('Seconds'), findsOneWidget);
     await _enterAndApply(tester, '45');
     expect(captured.step, 45);
-    expect(find.text('Custom 45s'), findsOneWidget);
+    expect(find.text('45s'), findsOneWidget); // live slider badge
+    final stepBtn = tester.widget<OutlinedButton>(
+      find.descendant(
+        of: find.byKey(const ValueKey('preset-custom-Step')),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
+    expect(stepBtn.style?.backgroundColor?.resolve({}), isNotNull);
 
     await _openCustom(tester, 'Gap');
     expect(find.text('Batch Gap'), findsOneWidget);
     expect(find.text('Minutes'), findsOneWidget);
     await _enterAndApply(tester, '4');
     expect(captured.gap, 240);
-    expect(find.text('Custom 4m'), findsOneWidget);
+    expect(find.text('4m'), findsOneWidget); // live slider badge
+    final gapBtn = tester.widget<OutlinedButton>(
+      find.descendant(
+        of: find.byKey(const ValueKey('preset-custom-Gap')),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
+    expect(gapBtn.style?.backgroundColor?.resolve({}), isNotNull);
   });
 
   testWidgets('custom Pause rejects 0 and keeps dialog open', (tester) async {

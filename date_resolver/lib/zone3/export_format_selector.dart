@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../zone1/export_format.dart';
 import 'bridge_models.dart';
+import 'home_section_card.dart';
 import 'quality_slider.dart';
 
 // qualityLabel now lives with the slider; re-exported for existing callers.
@@ -47,9 +48,18 @@ String exportSummaryText(
   };
 }
 
-/// Export format selector + JPG quality slider (V2.3). Display/control
-/// only: Home owns format state, QualitySlider owns drag visuals,
-/// Zone 1 owns naming/badges, Zone 2 encodes.
+/// Home pill label (V4.1): Zone 1's "Keep Original Format" renders as
+/// "Original" on Home only; the summary/export contracts are unchanged.
+String _pillLabel(ExportFormat f) => switch (f) {
+  ExportFormat.jpg => 'JPG',
+  ExportFormat.png => 'PNG',
+  ExportFormat.keepOriginal => 'Original',
+};
+
+/// Export format selector + JPG quality slider (V2.3; V4.1 restyle).
+/// Single-row outlined pills [JPG | PNG | Original]; PNG (and Keep
+/// Original without JPG originals) shows a purple "Lossless (100%)"
+/// badge beside Quality instead of a slider. Display/control only.
 class ExportFormatSelector extends StatelessWidget {
   final ExportFormat format;
   final int quality;
@@ -70,79 +80,66 @@ class ExportFormatSelector extends StatelessWidget {
     this.onQualityChangeEnd,
   });
 
+  Widget _qualityLosslessRow(BuildContext context) => Row(
+    children: [
+      const Text(
+        'Quality',
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
+      const Spacer(),
+      const Flexible(child: ValueBadge(text: 'Lossless (100%)')),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final enabled = qualitySliderEnabled(
       format,
       hasJpgOriginal: hasJpgOriginal,
     );
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Card(
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return HomeSectionCard(
+      icon: Icons.image_outlined,
+      title: 'Export Format',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.image_outlined,
-                    color: Theme.of(context).colorScheme.primary,
+              for (final f in ExportFormat.values) ...[
+                Expanded(
+                  child: OutlinedPill(
+                    label: _pillLabel(f),
+                    selected: f == format,
+                    onPressed: () => onFormatChanged(f),
                   ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Export Format',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final f in ExportFormat.values)
-                    ChoiceChip(
-                      label: Text(f.label),
-                      selected: f == format,
-                      onSelected: (_) => onFormatChanged(f),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (format == ExportFormat.png)
-                const Row(
-                  children: [
-                    Icon(Icons.lock_outline, size: 16, color: Colors.grey),
-                    SizedBox(width: 6),
-                    Text(
-                      'PNG is always lossless (100%).',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                  ],
-                )
-              else if (enabled) ...[
-                // Local-state slider: dragging rebuilds only this subtree.
-                QualitySlider(
-                  quality: quality,
-                  onChanged: onQualityChanged,
-                  onChangeEnd: onQualityChangeEnd,
                 ),
-                if (format == ExportFormat.keepOriginal)
-                  const Text(
-                    'Applies only to JPG originals in this batch.',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-              ] else
-                const Text(
-                  'Lossless (100%) — quality applies only to JPG originals.',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
+                if (f != ExportFormat.values.last) const SizedBox(width: 8),
+              ],
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          if (format == ExportFormat.png)
+            _qualityLosslessRow(context)
+          else if (enabled) ...[
+            // Local-state slider: dragging rebuilds only this subtree.
+            QualitySlider(
+              quality: quality,
+              onChanged: onQualityChanged,
+              onChangeEnd: onQualityChangeEnd,
+            ),
+            if (format == ExportFormat.keepOriginal)
+              const Text(
+                'Applies only to JPG originals in this batch.',
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+          ] else ...[
+            _qualityLosslessRow(context),
+            const Text(
+              'Quality applies only to JPG originals.',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ],
       ),
     );
   }

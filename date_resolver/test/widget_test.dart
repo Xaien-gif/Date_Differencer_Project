@@ -9,7 +9,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Date Resolver'), findsOneWidget);
-    expect(find.text('Share images to Date Resolver.'), findsOneWidget);
+    expect(find.text('Waiting for shared images'), findsOneWidget);
     expect(find.text('Step'), findsOneWidget);
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Gap'), findsOneWidget);

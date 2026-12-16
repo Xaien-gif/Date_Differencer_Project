@@ -2,16 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'folder_picker_client.dart';
+import 'home_section_card.dart';
 
-/// V3.3/V3.4 Home import buttons: "Select Folder" (system folder
-/// picker) and "Select Files" (system multi-file picker) side by
-/// side via [FolderPickerClient]. One shared busy guard disables
-/// both while either picker/scan runs, so a double-tap cannot stack
-/// a second picker. This widget never touches Home state: the owner
-/// passes [onResult] (Home replaces the batch only for a
-/// non-cancelled, non-empty result — Q3 empty safety) and
-/// [onErrorStatus] for picker/scan failures, which also keep any
-/// existing batch intact.
+/// V3.3/V3.4 Home import buttons (V4.1 restyle): "Add Folder"
+/// (system folder picker) and "Add Files" (system multi-file
+/// picker) as side-by-side outlined pills via [FolderPickerClient].
+/// One shared busy guard disables both while either picker/scan
+/// runs, so a double-tap cannot stack a second picker. This widget
+/// never touches Home state: the owner passes [onResult] (Home
+/// replaces the batch only for a non-cancelled, non-empty result)
+/// and [onErrorStatus] for picker/scan failures, which also keep
+/// any existing batch intact. SAF logic itself is frozen.
 class FolderImportButton extends StatefulWidget {
   final FolderPickerClient? client;
   final void Function(FolderIngestResult result) onResult;
@@ -54,11 +55,12 @@ class _FolderImportButtonState extends State<FolderImportButton> {
     }
   }
 
-  Widget _button(String kind, String idle, String busyText,
+  Widget _button(String kind, IconData icon, String idle, String busyText,
       Future<FolderIngestResult> Function() run) {
-    return ElevatedButton(
+    return OutlinedPill(
+      icon: icon,
+      label: _scanning == kind ? busyText : idle,
       onPressed: _busy ? null : () => _pick(kind, run),
-      child: Text(_scanning == kind ? busyText : idle),
     );
   }
 
@@ -69,7 +71,8 @@ class _FolderImportButtonState extends State<FolderImportButton> {
         Expanded(
           child: _button(
             'folder',
-            'Select Folder',
+            Icons.folder_outlined,
+            'Add Folder',
             'Scanning folder…',
             _client.pickFolder,
           ),
@@ -78,7 +81,8 @@ class _FolderImportButtonState extends State<FolderImportButton> {
         Expanded(
           child: _button(
             'files',
-            'Select Files',
+            Icons.image_outlined,
+            'Add Files',
             'Scanning files…',
             _client.pickFiles,
           ),

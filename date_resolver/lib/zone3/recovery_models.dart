@@ -1,3 +1,4 @@
+// lib/zone3/recovery_models.dart
 // V2.4 crash-recovery snapshots (Zone 3 only): user settings plus one
 // interrupted batch. Tolerant JSON parsing — corrupt/partial stored
 // data falls back to locked V1 defaults, never throws. Zone 1 pure.
@@ -24,36 +25,65 @@ class AppSettings {
   final int? customStepSec, customPauseSec, customGapSec;
   final String folderName;
   final List<String> recentFolders;
-  final bool preserveGps; final bool preservePhotoDetails;
+  final bool preserveGps;
+  final bool preservePhotoDetails;
   final ExportFormat exportFormat;
   final int jpgQuality;
-  final int? filenameLimit, previewLimit, customFilenameLimit, customPreviewLimit;
+  final int? filenameLimit,
+      previewLimit,
+      customFilenameLimit,
+      customPreviewLimit;
 
   const AppSettings({
-    this.stepSec = 1, this.pauseSec = 30, this.gapSec = 180,
-    this.customStepSec, this.customPauseSec, this.customGapSec,
-    this.folderName = 'DateResolver', this.recentFolders = const ['DateResolver'],
-    this.preserveGps = false, this.preservePhotoDetails = true, this.exportFormat = ExportFormat.jpg, this.jpgQuality = 90,
-    this.filenameLimit, this.previewLimit,
-    this.customFilenameLimit, this.customPreviewLimit,
+    this.stepSec = 1,
+    this.pauseSec = 30,
+    this.gapSec = 180,
+    this.customStepSec,
+    this.customPauseSec,
+    this.customGapSec,
+    this.folderName = 'DateResolver',
+    this.recentFolders = const ['DateResolver'],
+    this.preserveGps = false,
+    this.preservePhotoDetails = true,
+    this.exportFormat = ExportFormat.jpg,
+    this.jpgQuality = 90,
+    this.filenameLimit,
+    this.previewLimit,
+    this.customFilenameLimit,
+    this.customPreviewLimit,
   });
 
-  TimelineSettings get timeline => TimelineSettings(stepOffsetSec: stepSec,
-      sessionPauseThresholdSec: pauseSec, batchGapSec: gapSec);
+  TimelineSettings get timeline => TimelineSettings(
+    stepOffsetSec: stepSec,
+    sessionPauseThresholdSec: pauseSec,
+    batchGapSec: gapSec,
+  );
 
-  DisplayLimits get displayLimits => DisplayLimits(filenameLimit: filenameLimit,
-      previewLimit: previewLimit, customFilenameLimit: customFilenameLimit,
-      customPreviewLimit: customPreviewLimit);
+  DisplayLimits get displayLimits => DisplayLimits(
+    filenameLimit: filenameLimit,
+    previewLimit: previewLimit,
+    customFilenameLimit: customFilenameLimit,
+    customPreviewLimit: customPreviewLimit,
+  );
 
   Map<String, Object?> toMap() => {
-        'stepSec': stepSec, 'pauseSec': pauseSec, 'gapSec': gapSec,
-        'customStepSec': customStepSec, 'customPauseSec': customPauseSec,
-        'customGapSec': customGapSec, 'folderName': folderName,
-        'recentFolders': recentFolders, 'preserveGps': preserveGps, 'preservePhotoDetails': preservePhotoDetails,
-        'exportFormat': exportFormat.wireName, 'jpgQuality': jpgQuality,
-        'filenameLimit': filenameLimit, 'previewLimit': previewLimit,
-        'customFilenameLimit': customFilenameLimit, 'customPreviewLimit': customPreviewLimit,
-      };
+    'stepSec': stepSec,
+    'pauseSec': pauseSec,
+    'gapSec': gapSec,
+    'customStepSec': customStepSec,
+    'customPauseSec': customPauseSec,
+    'customGapSec': customGapSec,
+    'folderName': folderName,
+    'recentFolders': recentFolders,
+    'preserveGps': preserveGps,
+    'preservePhotoDetails': preservePhotoDetails,
+    'exportFormat': exportFormat.wireName,
+    'jpgQuality': jpgQuality,
+    'filenameLimit': filenameLimit,
+    'previewLimit': previewLimit,
+    'customFilenameLimit': customFilenameLimit,
+    'customPreviewLimit': customPreviewLimit,
+  };
 
   factory AppSettings.fromMap(Map<String, dynamic> m) {
     final folder = (m['folderName'] as String?)?.trim() ?? '';
@@ -63,7 +93,7 @@ class AppSettings {
       for (final r in rawRecents) {
         final name = r.toString().trim();
         if (name.isNotEmpty && !recents.contains(name)) recents.add(name);
-        if (recents.length >= 5) break;
+        if (recents.length >= 6) break; // V4.1: max-6 presets
       }
     }
     return AppSettings(
@@ -75,7 +105,8 @@ class AppSettings {
       customGapSec: _optInt(m['customGapSec'], 0, 86400),
       folderName: folder.isEmpty ? 'DateResolver' : folder,
       recentFolders: recents.isEmpty ? const ['DateResolver'] : recents,
-      preserveGps: m['preserveGps'] == true, preservePhotoDetails: m['preservePhotoDetails'] != false,
+      preserveGps: m['preserveGps'] == true,
+      preservePhotoDetails: m['preservePhotoDetails'] != false,
       exportFormat: ExportFormat.fromWire(m['exportFormat']),
       jpgQuality: _intOr(m['jpgQuality'], 90, 1, 100),
       filenameLimit: _optInt(m['filenameLimit'], 1, 9999),
@@ -104,10 +135,10 @@ class InterruptedBatch {
   int get remaining => (total - completedCount).clamp(0, total);
 
   Map<String, Object?> toMap() => {
-        'settings': settings.toMap(),
-        'completedCount': completedCount,
-        'items': resolvedItems.map(resolvedToMap).toList(),
-      };
+    'settings': settings.toMap(),
+    'completedCount': completedCount,
+    'items': resolvedItems.map(resolvedToMap).toList(),
+  };
 
   /// Null when the snapshot is unusable (no readable items), so the
   /// caller simply offers no resume instead of crashing.
@@ -126,20 +157,26 @@ class InterruptedBatch {
       settings: rawSettings is Map
           ? AppSettings.fromMap(Map<String, dynamic>.from(rawSettings))
           : const AppSettings(),
-      completedCount:
-          _intOr(m['completedCount'], 0, 0, items.length),
+      completedCount: _intOr(m['completedCount'], 0, 0, items.length),
     );
   }
 }
 
 Map<String, Object?> resolvedToMap(ResolvedMediaItem r) => {
-      'incomingOrder': r.incomingOrder, 'uriString': r.uriString,
-      'originalName': r.originalName, 'dateModifiedSec': r.dateModifiedSec,
-      'mediaStoreId': r.mediaStoreId, 'realFormatHint': r.realFormatHint,
-      'isAnimated': r.isAnimated, 'isVideo': r.isVideo,
-      'embeddedDateTimeOriginalSec': r.embeddedDateTimeOriginalSec, 'embeddedDateTimeDigitizedSec': r.embeddedDateTimeDigitizedSec,
-      'embeddedGpsDateStamp': r.embeddedGpsDateStamp, 'embeddedMediaCreatedSec': r.embeddedMediaCreatedSec, 'dateAddedSec': r.dateAddedSec,
-    };
+  'incomingOrder': r.incomingOrder,
+  'uriString': r.uriString,
+  'originalName': r.originalName,
+  'dateModifiedSec': r.dateModifiedSec,
+  'mediaStoreId': r.mediaStoreId,
+  'realFormatHint': r.realFormatHint,
+  'isAnimated': r.isAnimated,
+  'isVideo': r.isVideo,
+  'embeddedDateTimeOriginalSec': r.embeddedDateTimeOriginalSec,
+  'embeddedDateTimeDigitizedSec': r.embeddedDateTimeDigitizedSec,
+  'embeddedGpsDateStamp': r.embeddedGpsDateStamp,
+  'embeddedMediaCreatedSec': r.embeddedMediaCreatedSec,
+  'dateAddedSec': r.dateAddedSec,
+};
 
 ResolvedMediaItem? resolvedFromOrNull(Object? raw, int fallbackOrder) {
   if (raw is! Map) return null;
@@ -156,8 +193,20 @@ ResolvedMediaItem? resolvedFromOrNull(Object? raw, int fallbackOrder) {
     dateModifiedSec: _intOr(m['dateModifiedSec'], 0, 0, 1 << 40),
     mediaStoreId: _optInt(m['mediaStoreId'], 0, 1 << 40),
     realFormatHint: m['realFormatHint'] as String?,
-    isAnimated: m['isAnimated'] == true, isVideo: m['isVideo'] == true,
-    embeddedDateTimeOriginalSec: _optInt(m['embeddedDateTimeOriginalSec'], 0, 1 << 40), embeddedDateTimeDigitizedSec: _optInt(m['embeddedDateTimeDigitizedSec'], 0, 1 << 40),
-    embeddedGpsDateStamp: m['embeddedGpsDateStamp'] as String?, embeddedMediaCreatedSec: _optInt(m['embeddedMediaCreatedSec'], 0, 1 << 40), dateAddedSec: _optInt(m['dateAddedSec'], 0, 1 << 40),
+    isAnimated: m['isAnimated'] == true,
+    isVideo: m['isVideo'] == true,
+    embeddedDateTimeOriginalSec: _optInt(
+      m['embeddedDateTimeOriginalSec'],
+      0,
+      1 << 40,
+    ),
+    embeddedDateTimeDigitizedSec: _optInt(
+      m['embeddedDateTimeDigitizedSec'],
+      0,
+      1 << 40,
+    ),
+    embeddedGpsDateStamp: m['embeddedGpsDateStamp'] as String?,
+    embeddedMediaCreatedSec: _optInt(m['embeddedMediaCreatedSec'], 0, 1 << 40),
+    dateAddedSec: _optInt(m['dateAddedSec'], 0, 1 << 40),
   );
 }

@@ -80,9 +80,9 @@ void main() {
     String? err;
     await tester.pumpWidget(_wrap(FolderImportButton(
         onResult: (r) => got = r, onErrorStatus: (m) => err = m)));
-    expect(find.text('Select Folder'), findsOneWidget);
-    expect(find.text('Select Files'), findsOneWidget);
-    await tester.tap(find.text('Select Files'));
+    expect(find.text('Add Folder'), findsOneWidget);
+    expect(find.text('Add Files'), findsOneWidget);
+    await tester.tap(find.text('Add Files'));
     await tester.pumpAndSettle();
     expect(err, isNull);
     expect(got?.fromFolder, isFalse);
@@ -97,16 +97,16 @@ void main() {
     });
     FolderIngestResult? got;
     await tester.pumpWidget(_wrap(_button((r) => got = r)));
-    await tester.tap(find.text('Select Files'));
+    await tester.tap(find.text('Add Files'));
     await tester.pump();
     expect(find.text('Scanning files…'), findsOneWidget);
-    await tester.tap(find.text('Select Folder'));
+    await tester.tap(find.text('Add Folder'));
     await tester.pump();
     expect(calls, 1);
     gate.complete(_payload([_item(0)], total: 1, trunc: false));
     await tester.pumpAndSettle();
     expect(got?.items.length, 1);
-    expect(find.text('Select Files'), findsOneWidget);
+    expect(find.text('Add Files'), findsOneWidget);
   });
   testWidgets('widget: PlatformException routes to error status', (tester) async {
     _setMock((call) async => throw PlatformException(code: 'ERR_FOLDER_PICKER_BUSY'));
@@ -114,7 +114,7 @@ void main() {
     String? err;
     await tester.pumpWidget(_wrap(FolderImportButton(
         onResult: (r) => got = r, onErrorStatus: (m) => err = m)));
-    await tester.tap(find.text('Select Files'));
+    await tester.tap(find.text('Add Files'));
     await tester.pumpAndSettle();
     expect(got, isNull);
     expect(err, 'Folder import failed: ERR_FOLDER_PICKER_BUSY');
@@ -124,8 +124,8 @@ void main() {
     _setMock((call) async => _payload([], total: 0, trunc: false));
     await tester.pumpWidget(_wrap(_button((_) {})));
     await tester.pump();
-    expect(find.text('Select Folder'), findsOneWidget);
-    expect(find.text('Select Files'), findsOneWidget);
+    expect(find.text('Add Folder'), findsOneWidget);
+    expect(find.text('Add Files'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('widget 360dp: busy folder/files labels fit', (tester) async {
@@ -133,7 +133,7 @@ void main() {
     final gate = Completer<Object?>();
     _setMock((call) => gate.future);
     await tester.pumpWidget(_wrap(_button((_) {})));
-    await tester.tap(find.text('Select Folder'));
+    await tester.tap(find.text('Add Folder'));
     await tester.pump();
     expect(find.text('Scanning folder…'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -141,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     final gate2 = Completer<Object?>();
     _setMock((call) => gate2.future);
-    await tester.tap(find.text('Select Files'));
+    await tester.tap(find.text('Add Files'));
     await tester.pump();
     expect(find.text('Scanning files…'), findsOneWidget);
     expect(tester.takeException(), isNull);

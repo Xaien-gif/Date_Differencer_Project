@@ -10,7 +10,10 @@ class DateResolverApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Date Resolver',
-      theme: ThemeData(useMaterial3: true),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6750A4)),
+      ),
       home: const HomeScreen(),
     );
   }

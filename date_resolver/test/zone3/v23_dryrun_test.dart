@@ -1,3 +1,4 @@
+// test/zone3/v23_dryrun_test.dart
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,8 +30,13 @@ class _CapturingBridge extends BridgeClient {
       failedCount: 0,
       fileLogs: [
         for (final i in items)
-          ExportFileLog(originalName: i.originalName, targetName: i.targetName,
-              status: 'success', errorCode: null, reason: null),
+          ExportFileLog(
+            originalName: i.originalName,
+            targetName: i.targetName,
+            status: 'success',
+            errorCode: null,
+            reason: null,
+          ),
       ],
     );
   }
@@ -44,16 +50,26 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: DryRunScreen(
         plan: const [
-          DryRunItem(incomingOrder: 0, uriString: 'content://secret/1',
-              originalName: 'a.webp', targetName: 'a.webp',
-              originalTimeSec: 1700000000, assignedTimeSec: 1700000000,
-              warningBadges: [], realFormatHint: 'WEBP'),
+          DryRunItem(
+            incomingOrder: 0,
+            uriString: 'content://secret/1',
+            originalName: 'a.webp',
+            targetName: 'a.webp',
+            originalTimeSec: 1700000000,
+            assignedTimeSec: 1700000000,
+            warningBadges: [],
+            realFormatHint: 'WEBP',
+          ),
         ],
         settings: const TimelineSettings(),
         resolvedItems: const [
-          ResolvedMediaItem(incomingOrder: 0, uriString: 'content://secret/1',
-              originalName: 'a.webp', dateModifiedSec: 1700000000,
-              realFormatHint: 'WEBP'),
+          ResolvedMediaItem(
+            incomingOrder: 0,
+            uriString: 'content://secret/1',
+            originalName: 'a.webp',
+            dateModifiedSec: 1700000000,
+            realFormatHint: 'WEBP',
+          ),
         ],
         targetFolderName: 'DateResolver',
         bridge: bridge,
@@ -78,9 +94,15 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: DryRunScreen(
         plan: const [
-          DryRunItem(incomingOrder: 0, uriString: 'u', originalName: 'a.jpg',
-              targetName: 'a.png', originalTimeSec: 1700000000,
-              assignedTimeSec: 1700000000, warningBadges: []),
+          DryRunItem(
+            incomingOrder: 0,
+            uriString: 'u',
+            originalName: 'a.jpg',
+            targetName: 'a.png',
+            originalTimeSec: 1700000000,
+            assignedTimeSec: 1700000000,
+            warningBadges: [],
+          ),
         ],
         settings: const TimelineSettings(),
         targetFolderName: 'DateResolver',
@@ -90,5 +112,42 @@ void main() {
       ),
     ));
     expect(find.text('Export: PNG · Lossless (100%)'), findsOneWidget);
+  });
+
+  testWidgets('360dp Dry Run: centered pill AppBar & header scrolls with list',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final plan = [
+      for (var i = 0; i < 14; i++)
+        DryRunItem(
+          incomingOrder: i,
+          uriString: 'content://secret/$i',
+          originalName: 'img_$i.png',
+          targetName: 'img_$i.jpg',
+          originalTimeSec: 1700000000 + i,
+          assignedTimeSec: 1700000000 + i,
+        ),
+    ];
+    await tester.pumpWidget(MaterialApp(
+      home: DryRunScreen(
+        plan: plan,
+        settings: const TimelineSettings(),
+        targetFolderName: 'MyFolder',
+        bridge: _CapturingBridge(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final appBar = tester.widget<AppBar>(find.byType(AppBar));
+    expect(appBar.centerTitle, isTrue);
+    final headerText = find.text('14 items → Pictures/MyFolder/');
+    expect(headerText, findsOneWidget);
+    final startTop = tester.getTopLeft(headerText).dy;
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    if (headerText.evaluate().isNotEmpty) {
+      expect(tester.getTopLeft(headerText).dy, lessThan(startTop));
+    }
   });
 }
